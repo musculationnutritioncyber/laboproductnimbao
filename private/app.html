@@ -406,7 +406,7 @@ details.edit summary{cursor:pointer;font-weight:700;font-size:14px}
     </section>
     <section data-section="pools" id="todo-wrap" hidden>
       <h2>À faire</h2>
-      <p class="sub">Contenu à créer selon ce que le produit a dépensé depuis son lancement : 300 $ vidéos Kalodata, 400 $ upsells + statiques, 500 $ listicle, 700 $ long copies, 800 $ vidéos IA. Rien tant que le ROAS est sous le BE.</p>
+      <p class="sub">Contenu à créer selon ce que le produit dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 700 $/j long copies, 800 $/j vidéos IA. Rien tant que le ROAS est sous le BE.</p>
       <div class="judge-list" id="todo-list" style="margin-top:10px"></div>
     </section>
     <section data-section="pools" class="pools" id="pools"></section>
@@ -529,7 +529,7 @@ details.edit summary{cursor:pointer;font-weight:700;font-size:14px}
           <li>Verdict : vert = ROAS NC au-dessus du ROAS 10 %, orange = entre le BE et le 10 %, rouge = sous le BE. « Petit volume » : moins de 5 achats NC en 3 jours.</li>
           <li>ATC rate « anormal » : plus du double du compte, l'événement add to cart est sans doute mal compté.</li>
           <li>Angles qui marchent : pubs à 80 $ de spend ou plus sur 7 jours, ROAS NC au moins égal au BE, 3 achats NC ou plus. L'angle est lu dans le nom de l'ad set.</li>
-          <li>Jauge « À faire » (04/12) : chaque produit débloque du contenu à créer selon ce qu'il a dépensé depuis son lancement : 300 $ publier plus de vidéos Kalodata, 400 $ upsells + statiques, 500 $ listicle, 700 $ long copies, 800 $ vidéos IA. Dès qu'un palier est atteint, le produit passe dans la case « À faire » des Pools ; le bouton « Fait » de la fiche le sort de la case. Si le ROAS global 3 j est sous le BE, la jauge est en pause et rien n'est ajouté.</li>
+          <li>Jauge « À faire » (04/12) : chaque produit débloque du contenu à créer selon ce qu'il dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j publier plus de vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 700 $/j long copies, 800 $/j vidéos IA. Dès qu'un palier est atteint, le produit passe dans la case « À faire » des Pools ; le bouton « Fait » de la fiche le sort de la case. Si le ROAS global 3 j est sous le BE, la jauge est en pause et rien n'est ajouté.</li>
           <li>Upsell : chaque jour à 12 h 01, Claude regarde dans AfterSell (Post-purchase funnels) s'il existe un funnel au nom du produit, et l'affiche dans la fiche (créé, désactivé ou pas encore créé).</li>
         </ul>
       </div>
@@ -700,7 +700,7 @@ function LaboDB(){
       (S.canWrite?'<div class="jbtns"><input id="jn-'+esc(c.id)+'" placeholder="Une phrase : le chiffre, le verdict" aria-label="Note"><button type="button" class="jb g" data-j="mieux" data-c="'+esc(c.id)+'">Mieux</button><button type="button" class="jb w" data-j="pareil" data-c="'+esc(c.id)+'">Pareil</button><button type="button" class="jb r" data-j="pire" data-c="'+esc(c.id)+'">Pire</button></div>':"")+'</div></div>'}).join("");
     $("go-todo").onclick=function(){var j=$("todo-wrap");if(!j.hidden)j.scrollIntoView({behavior:"smooth",block:"start"})};
     $("todo-list").innerHTML=todo.map(function(p){var t=palTodo(p),nx=palNext(p);
-      return '<div class="jcard todo"><button type="button" class="jopen" data-tp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-tp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' <span class="t-last">'+usd0(spTot(p))+' dépensés'+(nx?" · prochain palier "+nx.s+" $":"")+'</span></div><div class="tchips">'+t.map(function(x){return '<span class="tchip">'+x.ic+' '+esc(x.n)+'</span>'}).join("")+'</div></div></div>'}).join("");
+      return '<div class="jcard todo"><button type="button" class="jopen" data-tp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-tp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' <span class="t-last">'+usd0(spTot(p))+' par jour'+(nx?" · prochain palier "+nx.s+" $/j":"")+'</span></div><div class="tchips">'+t.map(function(x){return '<span class="tchip">'+x.ic+' '+esc(x.n)+'</span>'}).join("")+'</div></div></div>'}).join("");
     $("todo-list").querySelectorAll("[data-tp]").forEach(function(b){b.onclick=function(){openProduct(b.getAttribute("data-tp"))}});
     $("judge-list").querySelectorAll("[data-jp]").forEach(function(b){b.onclick=function(){openProduct(b.getAttribute("data-jp"))}});
     $("judge-list").querySelectorAll("[data-j]").forEach(function(b){b.onclick=function(){judge(b.getAttribute("data-c"),b.getAttribute("data-j"))}});
@@ -954,13 +954,13 @@ function LaboDB(){
     $("p-notes-add").hidden=!S.canWrite;
     $("p-notes").querySelectorAll("[data-pnd]").forEach(function(b){b.onclick=function(){if(!confirm("Supprimer cette note ?"))return;var at=b.getAttribute("data-pnd");var q=prod(p.id);var arr=(q.notes||[]).filter(function(x){return x.at!==at});q.notes=arr;renderNotes(q);write(S.db.collection("products").doc(q.id).update({notes:arr}),"Note supprimée")}});
   }
-  /* Jauge « À faire » (04/12, Nico) : chaque palier de dépense cumulée depuis le lancement (jours.produits[id].spend_tot, écrit par la routine 12 h 01) débloque une tâche, comme une barre « livraison offerte ». En pause tant que le ROAS global 3 j est sous le BE.
+  /* Jauge « À faire » (04/12, Nico) : chaque palier de dépense PAR JOUR (moyenne 3 j = jours.produits[id].s3 / 3, écrit par la routine 12 h 01 ; Nico 04/12 : « c'est du spend par jour, pas du spend total ») débloque une tâche, comme une barre « livraison offerte ». En pause tant que le ROAS global 3 j est sous le BE.
      Champs : products.listicle = {done,who,at,url} ; products.scale[k] = {done,who,at,url} pour kalo2, upsell, static, longcopy, videoia ; listicle et upsell sont aussi détectés par la routine (lst_pages, upsell.ok). La routine ne doit pas les écraser (op update). Pour changer un palier : tableau PALIERS. */
   var PALIERS=[{s:300,k:"kalo2",ic:"🎞",n:"Publier plus de vidéos Kalodata",sh:"Vidéos Kalodata"},{s:400,k:"upsell",ic:"🛒",n:"Créer les upsells",sh:"Upsells"},{s:400,k:"static",ic:"🖼",n:"Faire les statiques",sh:"Statiques"},{s:500,k:"listicle",ic:"📰",n:"Créer le listicle",sh:"Listicle"},{s:700,k:"longcopy",ic:"✍️",n:"Créer les long copies",sh:"Long copies"},{s:800,k:"videoia",ic:"🎬",n:"Créer les vidéos IA",sh:"Vidéos IA"}];
   var PAL_MAX=900;
   function okUrl(u){return !!(u&&/^https?:\/\/[^\s\/]+\.[a-z]{2,}/i.test(u))}
   function lstPub(p){return (p.lst_pages||[]).filter(function(g){return g.pub})}
-  function spTot(p){var J=latestJour(),d=(J&&J.produits&&J.produits[p.id])||{},v=d.spend_tot;return v==null||v===""||isNaN(Number(v))?null:Number(v)}
+  function spTot(p){var J=latestJour(),d=(J&&J.produits&&J.produits[p.id])||{},v=d.s3!=null?d.s3:(p.spend!=null&&p.spend!==""?p.spend:null);return v==null||isNaN(Number(v))?null:Number(v)/3}
   function scDone(p,k){return !!(p.scale&&p.scale[k]&&p.scale[k].done)}
   function palAuto(p,x){return (x.k==="listicle"&&lstPub(p).length>0)||(x.k==="upsell"&&!!(p.upsell&&p.upsell.ok))}
   function palDone(p,x){if(palAuto(p,x))return true;if(x.k==="listicle")return !!(p.listicle&&p.listicle.done);return scDone(p,x.k)}
@@ -968,8 +968,8 @@ function LaboDB(){
   function palTodo(p){if(p.status==="Coupé"||palPause(p))return [];var s=spTot(p)||0;return PALIERS.filter(function(x){return s>=x.s&&!palDone(p,x)})}
   function palNext(p){var s=spTot(p)||0,n=PALIERS.filter(function(x){return s<x.s});if(!n.length)return null;return {s:n[0].s,l:n.filter(function(x){return x.s===n[0].s}).map(function(x){return x.sh})}}
   function gauge(p){var s=spTot(p),v=s||0,w=Math.min(100,v/PAL_MAX*100),nx=palNext(p),pause=palPause(p),seen={};
-    var mk=PALIERS.filter(function(x){if(seen[x.s])return false;seen[x.s]=1;return true}).map(function(x){return '<span class="g-mk'+(v>=x.s?" on":"")+'" style="left:'+(x.s/PAL_MAX*100)+'%"><i></i>'+x.s+'</span>'}).join("");
-    var msg=s==null?"Pas encore de dépense enregistrée":"<b>"+usd0(v)+"</b> dépensés depuis le lancement"+(nx?" · encore <b>"+usd0(nx.s-v)+"</b> avant : "+esc(nx.l.join(" + ")):" · tous les paliers sont atteints");
+    var mk=PALIERS.filter(function(x){if(seen[x.s])return false;seen[x.s]=1;return true}).map(function(x){return '<span class="g-mk'+(v>=x.s?" on":"")+'" style="left:'+(x.s/PAL_MAX*100)+'%"><i></i>'+x.s+' $/j</span>'}).join("");
+    var msg=s==null?"Pas encore de dépense enregistrée":"<b>"+usd0(v)+" par jour</b> sur Facebook (moyenne 3 j)"+(nx?" · encore <b>"+usd0(nx.s-v)+" par jour</b> avant : "+esc(nx.l.join(" + ")):" · tous les paliers sont atteints");
     return '<div class="gauge'+(pause?" pause":"")+'"><div class="g-msg">'+msg+'</div><div class="g-bar"><div class="g-fill" style="width:'+w+'%"></div>'+mk+'</div>'+(pause?'<div class="g-pause">⏸ En pause : ROAS global 3 j sous le BE. Pas de nouveau contenu tant que le produit n\'est pas rentable.</div>':"")+'</div>'}
   function palRow(p,x){var s=spTot(p)||0,on=s>=x.s,pause=palPause(p),v=(x.k==="listicle"?p.listicle:(p.scale&&p.scale[x.k]))||{},auto=palAuto(p,x),ex=[];
     function lk(g){return '<a href="https://www.nimbao.com/pages/'+esc(g.handle)+'" target="_blank" rel="noopener">'+esc(g.handle.replace(/^landing[-_]/,""))+'</a>'}
@@ -979,11 +979,11 @@ function LaboDB(){
     if(x.k==="upsell"&&p.upsell){var u=p.upsell,fu=u.funnels||[],nm=function(l){return l.map(function(y){return esc(y.name)}).join(" · ")};
       ex.push(u.ok?"AfterSell actif : "+nm(fu.filter(function(y){return y.active})):fu.length?"AfterSell créé mais désactivé : "+nm(fu):"aucun funnel AfterSell au nom du produit");
       if(u.at)ex.push("vérifié le "+esc(frDate(String(u.at).slice(0,10))))}
-    var tag='<span class="pal-s">'+x.s+' $</span>',sm=function(a){return a.length?'<small>'+a.join(" · ")+'</small>':""};
+    var tag='<span class="pal-s">'+x.s+' $/j</span>',sm=function(a){return a.length?'<small>'+a.join(" · ")+'</small>':""};
     if(palDone(p,x)){var who_=auto?[]:[v.who?esc(v.who):"",v.at?esc(frDate(String(v.at).slice(0,10))):"",okUrl(v.url)?'<a href="'+esc(v.url)+'" target="_blank" rel="noopener">ouvrir</a>':""].filter(Boolean);
       return '<div class="lst fait">'+tag+'<div class="lst-t"><b>✓ '+esc(x.sh)+' : fait</b>'+sm(who_.concat(ex))+'</div>'+(S.canWrite&&!auto?'<button type="button" class="btn" data-pal="'+x.k+'" data-v="0">Pas fait</button>':"")+'</div>'}
     if(on)return '<div class="lst '+(pause?"non":"afaire")+'">'+tag+'<div class="lst-t"><b>'+x.ic+' '+esc(x.n)+'</b>'+sm([pause?"palier atteint, en pause (sous le BE)":"palier atteint, à faire"].concat(ex))+'</div>'+(S.canWrite?'<button type="button" class="btn ok" data-pal="'+x.k+'" data-v="1">Fait</button>':"")+'</div>';
-    return '<div class="lst non lock">'+tag+'<div class="lst-t"><b>🔒 '+esc(x.sh)+'</b>'+sm(["encore "+usd0(x.s-s)+" à dépenser"].concat(ex))+'</div>'+(S.canWrite?'<button type="button" class="btn" data-pal="'+x.k+'" data-v="1">Déjà fait</button>':"")+'</div>'}
+    return '<div class="lst non lock">'+tag+'<div class="lst-t"><b>🔒 '+esc(x.sh)+'</b>'+sm(["à partir de "+x.s+" $ par jour · encore "+usd0(x.s-s)+" par jour"].concat(ex))+'</div>'+(S.canWrite?'<button type="button" class="btn" data-pal="'+x.k+'" data-v="1">Déjà fait</button>':"")+'</div>'}
   function renderLst(p){
     var el=$("p-lst");if(!el||!p)return;
     var nb=PALIERS.filter(function(x){return palDone(p,x)}).length;
