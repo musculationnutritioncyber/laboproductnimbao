@@ -78,6 +78,8 @@ h2{font-family:var(--f-display);font-weight:600;font-size:20px;margin:0;text-wra
 .g-pause{margin-top:2px;font-size:12.5px;font-weight:700;color:var(--bad)}
 .pal-s{flex:0 0 auto;min-width:48px;text-align:center;padding:3px 6px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:11.5px;font-weight:800;font-family:var(--f-num)}
 .lst.lock{opacity:.75}
+.lst.refaire{background:#f1eafe;border-color:#7c3aed}.lst.refaire b{color:#6d28d9}
+.tchip.rf{background:#f1eafe;color:#6d28d9}
 .g-src{font-size:12px;color:var(--muted);margin:2px 2px 0}
 
 /* à juger */
@@ -407,7 +409,7 @@ details.edit summary{cursor:pointer;font-weight:700;font-size:14px}
     </section>
     <section data-section="pools" id="todo-wrap" hidden>
       <h2>À faire</h2>
-      <p class="sub">Contenu à créer selon ce que le produit dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 600 $/j dupliquer les winners (hook, musique, voix), 700 $/j long copies, 800 $/j vidéos IA. Rien tant que le ROAS est sous le BE.</p>
+      <p class="sub">Contenu à créer selon ce que le produit dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 600 $/j dupliquer les winners (hook, musique, voix), 700 $/j long copies, 800 $/j vidéos IA. Rien tant que le ROAS est sous le BE. En violet 🔁 : déjà fait, mais plus rien de nouveau publié depuis plus de 7 jours, il faut en republier.</p>
       <div class="judge-list" id="todo-list" style="margin-top:10px"></div>
     </section>
     <section data-section="pools" class="pools" id="pools"></section>
@@ -701,7 +703,7 @@ function LaboDB(){
       (S.canWrite?'<div class="jbtns"><input id="jn-'+esc(c.id)+'" placeholder="Une phrase : le chiffre, le verdict" aria-label="Note"><button type="button" class="jb g" data-j="mieux" data-c="'+esc(c.id)+'">Mieux</button><button type="button" class="jb w" data-j="pareil" data-c="'+esc(c.id)+'">Pareil</button><button type="button" class="jb r" data-j="pire" data-c="'+esc(c.id)+'">Pire</button></div>':"")+'</div></div>'}).join("");
     $("go-todo").onclick=function(){var j=$("todo-wrap");if(!j.hidden)j.scrollIntoView({behavior:"smooth",block:"start"})};
     $("todo-list").innerHTML=todo.map(function(p){var t=palTodo(p),nx=palNext(p);
-      return '<div class="jcard todo"><button type="button" class="jopen" data-tp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-tp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' <span class="t-last">'+usd0(spTot(p))+' par jour'+(nx?" · prochain palier "+nx.s+" $/j":"")+'</span></div><div class="tchips">'+t.map(function(x){return '<span class="tchip">'+x.ic+' '+esc(x.n)+'</span>'}).join("")+'</div></div></div>'}).join("");
+      return '<div class="jcard todo"><button type="button" class="jopen" data-tp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-tp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' <span class="t-last">'+usd0(spTot(p))+' par jour'+(nx?" · prochain palier "+nx.s+" $/j":"")+'</span></div><div class="tchips">'+t.map(function(x){return '<span class="tchip'+(x.rf!=null?" rf":"")+'">'+(x.rf!=null?"🔁":x.ic)+' '+esc(x.n)+(x.rf!=null&&x.rf!==999?" ("+x.rf+" j)":"")+'</span>'}).join("")+'</div></div></div>'}).join("");
     $("todo-list").querySelectorAll("[data-tp]").forEach(function(b){b.onclick=function(){openProduct(b.getAttribute("data-tp"))}});
     $("judge-list").querySelectorAll("[data-jp]").forEach(function(b){b.onclick=function(){openProduct(b.getAttribute("data-jp"))}});
     $("judge-list").querySelectorAll("[data-j]").forEach(function(b){b.onclick=function(){judge(b.getAttribute("data-c"),b.getAttribute("data-j"))}});
@@ -970,7 +972,11 @@ function LaboDB(){
   function palAuto(p,x){var n=ctN(p,x);return (x.k==="listicle"&&lstPub(p).length>0)||(x.k==="upsell"&&!!(p.upsell&&p.upsell.ok))||(n!=null&&n>=CT_MIN[x.k])}
   function palDone(p,x){if(palAuto(p,x))return true;if(x.k==="listicle")return !!(p.listicle&&p.listicle.done);return scDone(p,x.k)}
   function palPause(p){return p.status!=="Coupé"&&rc(p)==="bad"}
-  function palTodo(p){if(p.status==="Coupé"||palPause(p))return [];var s=spTot(p)||0;return PALIERS.filter(function(x){return s>=x.s&&!palDone(p,x)})}
+  /* À refaire (04/12, Nico) : un palier déjà fait mais sans nouvelle pub de ce type depuis plus de RF_DAYS jours repasse en « à refaire » (violet). Date lue dans products.contenu.last (routine 12 h 01). Pas pour l'upsell. */
+  var RF_DAYS=7,RF_KEY={kalo2:"kalo",static:"static",listicle:"listicle",winners:"winners",longcopy:"longcopy",videoia:"videoia"},RF_N={kalo2:"Republier des vidéos Kalodata",static:"Republier des statiques",listicle:"Republier des pubs listicle",winners:"Redupliquer les winners",longcopy:"Republier des long copies",videoia:"Republier des vidéos IA"};
+  function rfLast(p,x){var c=p.contenu,k=RF_KEY[x.k];return c&&c.last&&k?(c.last[k]||""):""}
+  function palStale(p,x){if(!RF_KEY[x.k]||!p.contenu||!p.contenu.last||!palDone(p,x))return null;var l=rfLast(p,x);if(!l)return x.k==="listicle"?999:null;var d=diffD(todayStr(),l);return d>RF_DAYS?d:null}
+  function palTodo(p){if(p.status==="Coupé"||palPause(p))return [];var s=spTot(p)||0,t=[];PALIERS.forEach(function(x){if(s<x.s)return;if(!palDone(p,x)){t.push(x);return}var d=palStale(p,x);if(d!=null)t.push(Object.assign({},x,{rf:d,n:RF_N[x.k],sh:RF_N[x.k].replace(/^(Republier|Redupliquer) (des?|les) /,"")+" à refaire"}))});return t}
   function palNext(p){var s=spTot(p)||0,n=PALIERS.filter(function(x){return s<x.s});if(!n.length)return null;return {s:n[0].s,l:n.filter(function(x){return x.s===n[0].s}).map(function(x){return x.sh})}}
   function gauge(p){var s=spTot(p),v=s||0,w=Math.min(100,v/PAL_MAX*100),nx=palNext(p),pause=palPause(p),seen={};
     var mk=PALIERS.filter(function(x){if(seen[x.s])return false;seen[x.s]=1;return true}).map(function(x){return '<span class="g-mk'+(v>=x.s?" on":"")+'" style="left:'+(x.s/PAL_MAX*100)+'%"><i></i>'+x.s+' $/j</span>'}).join("");
@@ -986,6 +992,9 @@ function LaboDB(){
       if(u.at)ex.push("vérifié le "+esc(frDate(String(u.at).slice(0,10))))}
     var ct=ctTxt(p,x);if(ct)ex.unshift(ct);
     var tag='<span class="pal-s">'+x.s+' $/j</span>',sm=function(a){return a.length?'<small>'+a.join(" · ")+'</small>':""};
+    var lst_=rfLast(p,x);if(lst_)ex.push("dernière publiée le "+esc(frDate(lst_)));
+    var st_=on&&!pause?palStale(p,x):null;
+    if(st_!=null)return '<div class="lst refaire">'+tag+'<div class="lst-t"><b>🔁 '+esc(RF_N[x.k])+'</b>'+sm([st_===999?"aucune pub listicle publiée sur Facebook":"rien de nouveau depuis "+st_+" jours (plus de "+RF_DAYS+" j)"].concat(ex).concat(["redevient vert dès qu'une nouvelle pub sort"]))+'</div></div>';
     if(palDone(p,x)){var who_=auto?[]:[v.who?esc(v.who):"",v.at?esc(frDate(String(v.at).slice(0,10))):"",okUrl(v.url)?'<a href="'+esc(v.url)+'" target="_blank" rel="noopener">ouvrir</a>':""].filter(Boolean);
       return '<div class="lst fait">'+tag+'<div class="lst-t"><b>✓ '+esc(x.sh)+' : fait</b>'+sm(who_.concat(ex))+'</div>'+(S.canWrite&&!auto?'<button type="button" class="btn" data-pal="'+x.k+'" data-v="0">Pas fait</button>':"")+'</div>'}
     if(on)return '<div class="lst '+(pause?"non":"afaire")+'">'+tag+'<div class="lst-t"><b>'+x.ic+' '+esc(x.n)+'</b>'+sm([pause?"palier atteint, en pause (sous le BE)":"palier atteint, à faire"].concat(ex))+'</div>'+(S.canWrite?'<button type="button" class="btn ok" data-pal="'+x.k+'" data-v="1">Fait</button>':"")+'</div>';
