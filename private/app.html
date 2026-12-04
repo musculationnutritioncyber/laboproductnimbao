@@ -78,6 +78,7 @@ h2{font-family:var(--f-display);font-weight:600;font-size:20px;margin:0;text-wra
 .g-pause{margin-top:2px;font-size:12.5px;font-weight:700;color:var(--bad)}
 .pal-s{flex:0 0 auto;min-width:48px;text-align:center;padding:3px 6px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:11.5px;font-weight:800;font-family:var(--f-num)}
 .lst.lock{opacity:.75}
+.g-src{font-size:12px;color:var(--muted);margin:2px 2px 0}
 
 /* à juger */
 .judge-list{display:grid;gap:10px}
@@ -406,7 +407,7 @@ details.edit summary{cursor:pointer;font-weight:700;font-size:14px}
     </section>
     <section data-section="pools" id="todo-wrap" hidden>
       <h2>À faire</h2>
-      <p class="sub">Contenu à créer selon ce que le produit dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 700 $/j long copies, 800 $/j vidéos IA. Rien tant que le ROAS est sous le BE.</p>
+      <p class="sub">Contenu à créer selon ce que le produit dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 600 $/j dupliquer les winners (hook, musique, voix), 700 $/j long copies, 800 $/j vidéos IA. Rien tant que le ROAS est sous le BE.</p>
       <div class="judge-list" id="todo-list" style="margin-top:10px"></div>
     </section>
     <section data-section="pools" class="pools" id="pools"></section>
@@ -529,7 +530,7 @@ details.edit summary{cursor:pointer;font-weight:700;font-size:14px}
           <li>Verdict : vert = ROAS NC au-dessus du ROAS 10 %, orange = entre le BE et le 10 %, rouge = sous le BE. « Petit volume » : moins de 5 achats NC en 3 jours.</li>
           <li>ATC rate « anormal » : plus du double du compte, l'événement add to cart est sans doute mal compté.</li>
           <li>Angles qui marchent : pubs à 80 $ de spend ou plus sur 7 jours, ROAS NC au moins égal au BE, 3 achats NC ou plus. L'angle est lu dans le nom de l'ad set.</li>
-          <li>Jauge « À faire » (04/12) : chaque produit débloque du contenu à créer selon ce qu'il dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j publier plus de vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 700 $/j long copies, 800 $/j vidéos IA. Dès qu'un palier est atteint, le produit passe dans la case « À faire » des Pools ; le bouton « Fait » de la fiche le sort de la case. Si le ROAS global 3 j est sous le BE, la jauge est en pause et rien n'est ajouté.</li>
+          <li>Jauge « À faire » (04/12) : chaque produit débloque du contenu à créer selon ce qu'il dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j publier plus de vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 600 $/j dupliquer les winners (hook, musique, voix), 700 $/j long copies, 800 $/j vidéos IA. Dès qu'un palier est atteint, le produit passe dans la case « À faire » des Pools ; le bouton « Fait » de la fiche le sort de la case. Si le ROAS global 3 j est sous le BE, la jauge est en pause et rien n'est ajouté.</li>
           <li>Upsell : chaque jour à 12 h 01, Claude regarde dans AfterSell (Post-purchase funnels) s'il existe un funnel au nom du produit, et l'affiche dans la fiche (créé, désactivé ou pas encore créé).</li>
         </ul>
       </div>
@@ -956,13 +957,17 @@ function LaboDB(){
   }
   /* Jauge « À faire » (04/12, Nico) : chaque palier de dépense PAR JOUR (moyenne 3 j = jours.produits[id].s3 / 3, écrit par la routine 12 h 01 ; Nico 04/12 : « c'est du spend par jour, pas du spend total ») débloque une tâche, comme une barre « livraison offerte ». En pause tant que le ROAS global 3 j est sous le BE.
      Champs : products.listicle = {done,who,at,url} ; products.scale[k] = {done,who,at,url} pour kalo2, upsell, static, longcopy, videoia ; listicle et upsell sont aussi détectés par la routine (lst_pages, upsell.ok). La routine ne doit pas les écraser (op update). Pour changer un palier : tableau PALIERS. */
-  var PALIERS=[{s:300,k:"kalo2",ic:"🎞",n:"Publier plus de vidéos Kalodata",sh:"Vidéos Kalodata"},{s:400,k:"upsell",ic:"🛒",n:"Créer les upsells",sh:"Upsells"},{s:400,k:"static",ic:"🖼",n:"Faire les statiques",sh:"Statiques"},{s:500,k:"listicle",ic:"📰",n:"Créer le listicle",sh:"Listicle"},{s:700,k:"longcopy",ic:"✍️",n:"Créer les long copies",sh:"Long copies"},{s:800,k:"videoia",ic:"🎬",n:"Créer les vidéos IA",sh:"Vidéos IA"}];
+  var PALIERS=[{s:300,k:"kalo2",ic:"🎞",n:"Publier plus de vidéos Kalodata",sh:"Vidéos Kalodata"},{s:400,k:"upsell",ic:"🛒",n:"Créer les upsells",sh:"Upsells"},{s:400,k:"static",ic:"🖼",n:"Faire les statiques",sh:"Statiques"},{s:500,k:"listicle",ic:"📰",n:"Créer le listicle",sh:"Listicle"},{s:600,k:"winners",ic:"🏆",n:"Dupliquer les winners (hook, musique, voix)",sh:"Variantes winners"},{s:700,k:"longcopy",ic:"✍️",n:"Créer les long copies",sh:"Long copies"},{s:800,k:"videoia",ic:"🎬",n:"Créer les vidéos IA",sh:"Vidéos IA"}];
   var PAL_MAX=900;
   function okUrl(u){return !!(u&&/^https?:\/\/[^\s\/]+\.[a-z]{2,}/i.test(u))}
   function lstPub(p){return (p.lst_pages||[]).filter(function(g){return g.pub})}
   function spTot(p){var J=latestJour(),d=(J&&J.produits&&J.produits[p.id])||{},v=d.s3!=null?d.s3:(p.spend!=null&&p.spend!==""?p.spend:null);return v==null||isNaN(Number(v))?null:Number(v)/3}
   function scDone(p,k){return !!(p.scale&&p.scale[k]&&p.scale[k].done)}
-  function palAuto(p,x){return (x.k==="listicle"&&lstPub(p).length>0)||(x.k==="upsell"&&!!(p.upsell&&p.upsell.ok))}
+  /* Contenu déjà publié (04/12, Nico) : la routine 12 h 01 compte les pubs Facebook du produit par type (nom de la pub) → products.contenu = {static, kalo, longcopy, videoia, ads, at}. À partir de CT_MIN, la ligne se coche toute seule. */
+  var CT_MIN={kalo2:30,static:6,longcopy:5,videoia:3,winners:3},CT_KEY={kalo2:"kalo",static:"static",longcopy:"longcopy",videoia:"videoia",winners:"winners"},CT_LBL={winners:["variante de winner publiée","variantes de winners publiées"],kalo2:["vidéo Kalodata publiée","vidéos Kalodata publiées"],static:["statique publiée","statiques publiées"],longcopy:["long copy publiée","long copies publiées"],videoia:["vidéo IA publiée","vidéos IA publiées"]};
+  function ctN(p,x){var c=p.contenu,k=CT_KEY[x.k];return c&&k&&c[k]!=null?Number(c[k]):null}
+  function ctTxt(p,x){var n=ctN(p,x);if(n==null)return "";var l=CT_LBL[x.k];return "<strong>"+n+"</strong> "+(n>1?l[1]:l[0])+" sur Facebook"+(n<CT_MIN[x.k]?" (cochée à partir de "+CT_MIN[x.k]+")":"")}
+  function palAuto(p,x){var n=ctN(p,x);return (x.k==="listicle"&&lstPub(p).length>0)||(x.k==="upsell"&&!!(p.upsell&&p.upsell.ok))||(n!=null&&n>=CT_MIN[x.k])}
   function palDone(p,x){if(palAuto(p,x))return true;if(x.k==="listicle")return !!(p.listicle&&p.listicle.done);return scDone(p,x.k)}
   function palPause(p){return p.status!=="Coupé"&&rc(p)==="bad"}
   function palTodo(p){if(p.status==="Coupé"||palPause(p))return [];var s=spTot(p)||0;return PALIERS.filter(function(x){return s>=x.s&&!palDone(p,x)})}
@@ -979,6 +984,7 @@ function LaboDB(){
     if(x.k==="upsell"&&p.upsell){var u=p.upsell,fu=u.funnels||[],nm=function(l){return l.map(function(y){return esc(y.name)}).join(" · ")};
       ex.push(u.ok?"AfterSell actif : "+nm(fu.filter(function(y){return y.active})):fu.length?"AfterSell créé mais désactivé : "+nm(fu):"aucun funnel AfterSell au nom du produit");
       if(u.at)ex.push("vérifié le "+esc(frDate(String(u.at).slice(0,10))))}
+    var ct=ctTxt(p,x);if(ct)ex.unshift(ct);
     var tag='<span class="pal-s">'+x.s+' $/j</span>',sm=function(a){return a.length?'<small>'+a.join(" · ")+'</small>':""};
     if(palDone(p,x)){var who_=auto?[]:[v.who?esc(v.who):"",v.at?esc(frDate(String(v.at).slice(0,10))):"",okUrl(v.url)?'<a href="'+esc(v.url)+'" target="_blank" rel="noopener">ouvrir</a>':""].filter(Boolean);
       return '<div class="lst fait">'+tag+'<div class="lst-t"><b>✓ '+esc(x.sh)+' : fait</b>'+sm(who_.concat(ex))+'</div>'+(S.canWrite&&!auto?'<button type="button" class="btn" data-pal="'+x.k+'" data-v="0">Pas fait</button>':"")+'</div>'}
@@ -987,7 +993,8 @@ function LaboDB(){
   function renderLst(p){
     var el=$("p-lst");if(!el||!p)return;
     var nb=PALIERS.filter(function(x){return palDone(p,x)}).length;
-    el.innerHTML='<div class="lst-h">À faire selon la dépense · '+nb+' / '+PALIERS.length+' fait'+(nb>1?"s":"")+'</div>'+gauge(p)+PALIERS.map(function(x){return palRow(p,x)}).join("");
+    var cA=p.contenu&&p.contenu.at?'<div class="g-src">Pubs Facebook comptées le '+esc(frDate(String(p.contenu.at).slice(0,10)))+' ('+(p.contenu.ads||0)+' pubs lues)</div>':"";
+    el.innerHTML='<div class="lst-h">À faire selon la dépense · '+nb+' / '+PALIERS.length+' fait'+(nb>1?"s":"")+'</div>'+gauge(p)+cA+PALIERS.map(function(x){return palRow(p,x)}).join("");
     el.querySelectorAll("[data-pal]").forEach(function(c){c.onclick=function(){var q=prod(p.id),k=c.getAttribute("data-pal"),x=PALIERS.filter(function(y){return y.k===k})[0],v;
       if(c.getAttribute("data-v")==="1"){var u=prompt("Lien (dossier Drive, ad set, page…), facultatif","");if(u===null)return;u=u.trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
         var me=S.me||(function(){try{return localStorage.getItem("labo-author")}catch(e){return ""}})()||"?";v={done:true,who:me,at:nowLocal(),url:u}}
