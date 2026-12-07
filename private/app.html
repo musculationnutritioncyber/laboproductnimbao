@@ -680,7 +680,7 @@ function LaboDB(){
       '<span style="min-width:0"><span class="t-name">'+esc(p.name)+' <span class="pill st-'+esc(p.status)+'">'+esc(p.status)+'</span></span>'+
       '<span class="t-offer" style="display:block">'+esc(p.offer||"Offre à compléter")+'</span>'+
       '<span class="t-last" style="display:block">'+(lc?vchip(lc.variable)+' '+(ds===0?"aujourd'hui":ds===1?"hier":"il y a "+ds+" j"):"Aucun changement noté")+'</span></span>'+
-      '<span class="roas"><span class="rl">global 3 j</span><b class="c-'+rcv(p.roas_g,p)+'">'+num(p.roas_g)+'</b><span class="rnc c-'+rcv(p.roas,p)+'">NC '+num(p.roas)+'</span><small>BE '+num(p.be)+' · 10 % '+num(p.r10)+' · 20 % '+num(p.r20)+'</small>'+(p.be_check&&p.be_check.alerte?'<span class="be-alert">⚠ '+esc(p.be_check.alerte)+'</span>':'')+(inact(p)?'<span class="lst-badge">⏸ '+inact(p).ads+' pubs pas activées</span>':'')+(palTodo(p).length?'<span class="lst-badge">À faire : '+esc(palTodo(p).map(function(x){return x.sh}).join(" · "))+'</span>':'')+'<span class="rl">dépense 3 j '+(p.spend!=null&&p.spend!==""?Math.round(p.spend).toLocaleString("fr-FR")+' $':"-")+'</span><span class="mini"><i style="width:'+w+'%;background:'+col+'"></i>'+(p.be?'<span class="tk" style="left:'+(p.be/max*100)+'%"></span>':"")+'</span></span></button>';
+      '<span class="roas"><span class="rl">global 3 j</span><b class="c-'+rcv(p.roas_g,p)+'">'+num(p.roas_g)+'</b><span class="rnc c-'+rcv(p.roas,p)+'">NC '+num(p.roas)+'</span><small>BE '+num(p.be)+' · 10 % '+num(p.r10)+' · 20 % '+num(p.r20)+'</small>'+(p.be_check&&p.be_check.alerte?'<span class="be-alert">⚠ '+esc(p.be_check.alerte)+'</span>':'')+(inact(p)?'<span class="lst-badge">⏸ '+inact(p).ads+' pubs pas activées</span>':'')+(stkTodo(p)?'<span class="lst-badge">📦 Faire du stock</span>':'')+(palTodo(p).length?'<span class="lst-badge">À faire : '+esc(palTodo(p).map(function(x){return x.sh}).join(" · "))+'</span>':'')+'<span class="rl">dépense 3 j '+(p.spend!=null&&p.spend!==""?Math.round(p.spend).toLocaleString("fr-FR")+' $':"-")+'</span><span class="mini"><i style="width:'+w+'%;background:'+col+'"></i>'+(p.be?'<span class="tk" style="left:'+(p.be/max*100)+'%"></span>':"")+'</span></span></button>';
   }
 
   function archTile(p){var a=p.archived||{};
@@ -690,7 +690,7 @@ function LaboDB(){
     var today=todayStr();
     var due=S.changes.filter(function(c){return isTest(c)&&!isLaunch(c)&&!c.result&&c.checkOn<=today&&!supBy(c)&&prod(c.product).status!=="Coupé"}).sort(function(a,b){return String(a.checkOn).localeCompare(String(b.checkOn))});
     S.dueCount=due.length;
-    var todo=S.products.filter(function(p){return palTodo(p).length||inact(p)}).sort(function(a,b){return (spTot(b)||0)-(spTot(a)||0)});S.todoCount=todo.length;
+    var todo=S.products.filter(function(p){return palTodo(p).length||inact(p)||stkTodo(p)}).sort(function(a,b){return (spTot(b)||0)-(spTot(a)||0)});S.todoCount=todo.length;
     var nd=$("n-due");nd.textContent=due.length;nd.hidden=!due.length;
     var live=S.products.filter(function(p){return p.status!=="Coupé"});
     var under=live.filter(function(p){return (p.status==="Test"||p.status==="Lancement"||p.status==="Itération")&&rc(p)==="bad"}).length;
@@ -703,7 +703,7 @@ function LaboDB(){
       (S.canWrite?'<div class="jbtns"><input id="jn-'+esc(c.id)+'" placeholder="Une phrase : le chiffre, le verdict" aria-label="Note"><button type="button" class="jb g" data-j="mieux" data-c="'+esc(c.id)+'">Mieux</button><button type="button" class="jb w" data-j="pareil" data-c="'+esc(c.id)+'">Pareil</button><button type="button" class="jb r" data-j="pire" data-c="'+esc(c.id)+'">Pire</button></div>':"")+'</div></div>'}).join("");
     $("go-todo").onclick=function(){var j=$("todo-wrap");if(!j.hidden)j.scrollIntoView({behavior:"smooth",block:"start"})};
     $("todo-list").innerHTML=todo.map(function(p){var t=palTodo(p),nx=palNext(p);
-      return '<div class="jcard todo"><button type="button" class="jopen" data-tp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-tp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' <span class="t-last">'+usd0(spTot(p))+' par jour'+(nx?" · prochain palier "+nx.s+" $/j":"")+'</span></div><div class="tchips">'+(inact(p)?'<span class="tchip">⏸ '+inact(p).ads+' pubs pas activées</span>':'')+t.map(function(x){return '<span class="tchip'+(x.rf!=null?" rf":"")+'">'+(x.rf!=null?"🔁":x.ic)+' '+esc(x.n)+(x.rf!=null&&x.rf!==999?" ("+x.rf+" j)":"")+'</span>'}).join("")+'</div></div></div>'}).join("");
+      return '<div class="jcard todo"><button type="button" class="jopen" data-tp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-tp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' <span class="t-last">'+usd0(spTot(p))+' par jour'+(nx?" · prochain palier "+nx.s+" $/j":"")+'</span></div><div class="tchips">'+(inact(p)?'<span class="tchip">⏸ '+inact(p).ads+' pubs pas activées</span>':'')+(stkTodo(p)?'<span class="tchip">📦 Faire du stock (ajouter à la commande HAO)</span>':'')+t.map(function(x){return '<span class="tchip'+(x.rf!=null?" rf":"")+'">'+(x.rf!=null?"🔁":x.ic)+' '+esc(x.n)+(x.rf!=null&&x.rf!==999?" ("+x.rf+" j)":"")+'</span>'}).join("")+'</div></div></div>'}).join("");
     $("todo-list").querySelectorAll("[data-tp]").forEach(function(b){b.onclick=function(){openProduct(b.getAttribute("data-tp"))}});
     $("judge-list").querySelectorAll("[data-jp]").forEach(function(b){b.onclick=function(){openProduct(b.getAttribute("data-jp"))}});
     $("judge-list").querySelectorAll("[data-j]").forEach(function(b){b.onclick=function(){judge(b.getAttribute("data-c"),b.getAttribute("data-j"))}});
@@ -1016,11 +1016,27 @@ function LaboDB(){
   function inactBlock(p){var x=inact(p);if(!x)return "";
     return '<div class="lst afaire"><div class="lst-t"><b>⏸ '+x.ads+' pub'+(x.ads>1?"s":"")+' pas encore activée'+(x.ads>1?"s":"")+'</b><small>créées ces 3 derniers jours, en pause, 0 $ dépensé · relevé du '+esc(frDate(String(x.at).slice(0,10)))+'</small>'+
       x.adsets.map(function(a){return '<small style="display:block;margin-top:4px">• <a href="'+asLink(a.id)+'" target="_blank" rel="noopener">'+esc(a.name)+'</a> : '+a.ads+' pub'+(a.ads>1?"s":"")+' '+(a.st==="adset"?"(ad set en pause)":"en pause dans un ad set actif")+'</small>'}).join("")+'</div></div>'}
+  /* Stock propre (07/12, Nico) : dès qu'un produit dépense STK_SEUIL $ par jour (moyenne 3 j), la fiche propose « Ajouter à la commande stock ».
+     Le clic écrit products.stock = {asked:true, who, at, mult}. La routine stock-nimbao (labo_stock.py) le lit avant chaque commande HAO,
+     ajoute la famille ×mult (stock négatif compté à 0, pas de minimum 90) et écrit stock.fam + stock.added. src:"deja" = déjà commandé avant le bouton.
+     « Retirer » = {asked:false}. La routine ne doit pas écraser products.stock (op update). Pour changer le seuil : STK_SEUIL. */
+  var STK_SEUIL=600,STK_MULT=2;
+  function stk(p){return p&&p.stock&&p.stock.asked?p.stock:null}
+  function stkTodo(p){return !!(p&&p.status!=="Coupé"&&!stk(p)&&(spTot(p)||0)>=STK_SEUIL)}
+  function stkBlock(p){var s=stk(p),v=spTot(p)||0,d=[];
+    if(s){if(s.src==="deja")d.push("déjà commandé chez HAO avant le bouton");
+      else{d.push("×"+(s.mult||STK_MULT)+" les ventes 7 j, stock négatif compté à 0, pas de minimum 90");if(s.who)d.push("demandé par "+esc(s.who)+(s.at?" le "+esc(frDate(String(s.at).slice(0,10))):""));
+        d.push(s.added?"pris dans la commande stock du "+esc(frDate(s.added)):"sera pris à la prochaine commande stock")}
+      if(s.fam)d.push("famille « "+esc(s.fam)+" »");
+      return '<div class="lst fait"><div class="lst-t"><b>📦 Dans la commande stock</b><small>'+d.join(" · ")+'</small></div>'+(S.canWrite&&s.src!=="deja"?'<button type="button" class="btn" data-stk="0">Retirer</button>':"")+'</div>'}
+    if(p.status==="Coupé")return "";
+    if(v>=STK_SEUIL)return '<div class="lst afaire"><span class="pal-s">'+STK_SEUIL+' $/j</span><div class="lst-t"><b>📦 Faire du stock</b><small>'+usd0(v)+' par jour sur Facebook · le bouton l\'ajoute à la commande stock HAO, ×'+STK_MULT+' les ventes 7 j</small></div>'+(S.canWrite?'<button type="button" class="btn ok" data-stk="1">Ajouter à la commande stock</button>':"")+'</div>';
+    return '<div class="lst non lock"><span class="pal-s">'+STK_SEUIL+' $/j</span><div class="lst-t"><b>🔒 Faire du stock</b><small>à partir de '+STK_SEUIL+' $ par jour · encore '+usd0(STK_SEUIL-v)+' par jour</small></div>'+(S.canWrite?'<button type="button" class="btn" data-stk="1">Ajouter quand même</button>':"")+'</div>'}
   function renderLst(p){
     var el=$("p-lst");if(!el||!p)return;
     var nb=PALIERS.filter(function(x){return palDone(p,x)}).length;
     var cA=p.contenu&&p.contenu.at?'<div class="g-src">Pubs Facebook comptées le '+esc(frDate(String(p.contenu.at).slice(0,10)))+' ('+(p.contenu.ads||0)+' pubs lues)</div>':"";
-    el.innerHTML=inactBlock(p)+'<div class="lst-h">À faire selon la dépense · '+nb+' / '+PALIERS.length+' fait'+(nb>1?"s":"")+'</div>'+gauge(p)+cA+PALIERS.map(function(x){return palRow(p,x)}).join("");
+    el.innerHTML=inactBlock(p)+stkBlock(p)+'<div class="lst-h">À faire selon la dépense · '+nb+' / '+PALIERS.length+' fait'+(nb>1?"s":"")+'</div>'+gauge(p)+cA+PALIERS.map(function(x){return palRow(p,x)}).join("");
     el.querySelectorAll("[data-pal]").forEach(function(c){c.onclick=function(){var q=prod(p.id),k=c.getAttribute("data-pal"),x=PALIERS.filter(function(y){return y.k===k})[0],v;
       if(c.getAttribute("data-v")==="1"){var u=prompt("Lien (dossier Drive, ad set, page…), facultatif","");if(u===null)return;u=u.trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
         var me=S.me||(function(){try{return localStorage.getItem("labo-author")}catch(e){return ""}})()||"?";v={done:true,who:me,at:nowLocal(),url:u}}
@@ -1028,6 +1044,11 @@ function LaboDB(){
       var msg=v.done?x.sh+" : noté fait sur "+q.name:x.sh+" : remis en « pas fait »";
       if(k==="listicle"){q.listicle=v;renderLst(q);render();write(S.db.collection("products").doc(q.id).update({listicle:v}),msg)}
       else{var sc=Object.assign({},q.scale||{});sc[k]=v;q.scale=sc;renderLst(q);render();write(S.db.collection("products").doc(q.id).update({scale:sc}),msg)}}});
+    el.querySelectorAll("[data-stk]").forEach(function(c){c.onclick=function(){var q=prod(p.id),on=c.getAttribute("data-stk")==="1";
+      if(!confirm(on?"Ajouter "+q.name+" à la commande stock HAO (×"+STK_MULT+" les ventes 7 j) ?":"Retirer "+q.name+" de la commande stock ?"))return;
+      var me=S.me||(function(){try{return localStorage.getItem("labo-author")}catch(e){return ""}})()||"?";
+      var v=on?{asked:true,who:me,at:nowLocal(),mult:STK_MULT}:{asked:false,who:me,at:nowLocal()};
+      q.stock=v;renderLst(q);render();write(S.db.collection("products").doc(q.id).update({stock:v}),on?q.name+" : ajouté à la commande stock":q.name+" : retiré de la commande stock")}});
   }
   function openProduct(id){
     var p=id?S.products.find(function(x){return x.id===id}):null;S.current=p?p.id:null;
