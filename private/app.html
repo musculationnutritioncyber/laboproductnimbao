@@ -57,6 +57,20 @@ h2{font-family:var(--f-display);font-weight:600;font-size:20px;margin:0;text-wra
 .status.err{color:var(--bad)}
 
 /* bandeau de synthèse */
+.launch{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.launch h2{margin:0 0 2px}
+.l3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.lc{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.lc .lt{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.lc b{display:block;font-family:var(--f-display);font-size:40px;font-weight:800;line-height:1.05;margin:4px 0 2px}
+.lc .ld{font-size:13px;font-weight:700}
+.lc .ld.up{color:var(--good)} .lc .ld.dn{color:var(--bad)} .lc .ld.eq{color:var(--muted)}
+.lc small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.lbars{display:flex;align-items:flex-end;gap:2px;height:64px;margin-top:12px}
+.lbars i{flex:1;background:var(--ink);opacity:.18;border-radius:3px 3px 0 0;min-height:2px}
+.lbars i.w7{opacity:.75}
+.lbx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+@media (max-width:560px){.l3{gap:6px}.lc{padding:9px}.lc b{font-size:28px}.lc .lt{font-size:11px}.lc .ld{font-size:11.5px}}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat{border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;border:0;text-align:left;color:inherit}
 .stat b{font-family:var(--f-display);font-size:30px;font-weight:800;line-height:1}
@@ -402,6 +416,7 @@ details.edit summary{cursor:pointer;font-weight:700;font-size:14px}
     <!-- POOLS -->
     <section data-section="pools"><h2 class="vt"><svg class="ic-lg"><use href="#ic-pools"/></svg>Pools</h2><p class="sub">Chaque produit, son responsable (colonne « Who handles the ads? » de Product Sourcing), son offre et son ROAS face au seuil.</p></section>
     <section data-section="pools" class="stats" id="stats"></section>
+    <section data-section="pools" class="launch" id="launch" hidden></section>
     <section data-section="pools" id="judge-wrap" hidden>
       <h2>À juger aujourd'hui</h2>
       <p class="sub">3 jours pleins après un changement, on dit s'il a marché. Un clic suffit.</p>
@@ -686,6 +701,23 @@ function LaboDB(){
   function archTile(p){var a=p.archived||{};
     return '<button type="button" class="tile arch" data-p="'+esc(p.id)+'">'+photo(p,"sm")+'<span style="min-width:0"><span class="t-name">'+esc(p.name)+' '+(p.owner?who(p.owner):"")+'</span><span class="t-offer" style="display:block">'+esc(a.at?"Archivé le "+frDate(a.at)+(a.why?" · "+a.why:""):"Coupé")+'</span></span><span class="t-last">'+(p.launched?"lancé le "+esc(frDate(p.launched)):"")+'</span></button>'}
   function freeTile(p){return '<div class="freewrap">'+tile(p)+(S.canWrite?'<div class="ownbtns"><button type="button" class="btn b" data-give="Bastien" data-id="'+esc(p.id)+'">Bastien</button><button type="button" class="btn n" data-give="Nico" data-id="'+esc(p.id)+'">Nicolas</button></div>':"")+'</div>'}
+  /* Pubs lancées 7 / 14 / 30 j (Nico, 09/12) : somme de products.contenu.cree (pubs créées par jour, date du compte pub, écrit par contenu.py à 12 h 01) sur tous les produits.
+     Jours pleins jusqu'à la veille du relevé ; comparé à la période d'avant de même durée. crea = nouvelles créas (1re apparition du nom). */
+  function launchBlock(){
+    var cree={},crea={},at="";
+    S.products.forEach(function(p){var c=p.contenu;if(!c||!c.cree)return;if(c.at&&c.at>at)at=c.at;
+      Object.keys(c.cree).forEach(function(d){cree[d]=(cree[d]||0)+c.cree[d]});Object.keys(c.crea||{}).forEach(function(d){crea[d]=(crea[d]||0)+c.crea[d]})});
+    if(!at)return "";
+    var ref=new Date(at.slice(0,10)+"T12:00:00Z");
+    function day(k){var d=new Date(ref.getTime()-k*864e5);return d.toISOString().slice(0,10)}
+    function sum(o,a,b){var t=0;for(var k=a;k<=b;k++)t+=o[day(k)]||0;return t}
+    var cards=[7,14,30].map(function(n){var cur=sum(cree,1,n),prev=sum(cree,n+1,2*n),cr=sum(crea,1,n);
+      var pc=prev?Math.round((cur-prev)/prev*100):null,cls=pc==null?"eq":pc>=5?"up":pc<=-5?"dn":"eq";
+      return '<div class="lc"><div class="lt">'+n+' derniers jours</div><b>'+cur.toLocaleString("fr-FR")+'</b><div class="ld '+cls+'">'+(pc==null?"pas de comparaison":(pc>0?"▲ +":pc<0?"▼ ":"= ")+pc+' % vs les '+n+' j d\'avant ('+prev+')')+'</div><small>'+cr+' nouvelles créas · '+Math.round(cur/n)+' pubs / jour</small></div>'}).join("");
+    var bars=[],mx=1;for(var k=30;k>=1;k--){var v=cree[day(k)]||0;if(v>mx)mx=v;bars.push([day(k),v,k<=7])}
+    return '<h2>Pubs lancées</h2><p class="sub">Pubs créées sur Facebook dans les CBO des produits actifs, jours pleins jusqu\'au '+frDate(day(1))+' (relevé de 12 h 01). La flèche compare à la même durée juste avant : si ça baisse, on ralentit la production.</p><div class="l3">'+cards+'</div>'+
+      '<div class="lbars" aria-label="Pubs lancées par jour sur 30 jours">'+bars.map(function(b){return '<i class="'+(b[2]?"w7":"")+'" style="height:'+Math.max(3,Math.round(b[1]/mx*100))+'%" title="'+esc(frDate(b[0]))+' : '+b[1]+' pubs"></i>'}).join("")+'</div><div class="lbx"><span>'+frDate(day(30))+'</span><span>7 derniers jours en foncé</span><span>'+frDate(day(1))+'</span></div>';
+  }
   function render(){
     var today=todayStr();
     var due=S.changes.filter(function(c){return isTest(c)&&!isLaunch(c)&&!c.result&&c.checkOn<=today&&!supBy(c)&&prod(c.product).status!=="Coupé"}).sort(function(a,b){return String(a.checkOn).localeCompare(String(b.checkOn))});
@@ -697,6 +729,7 @@ function LaboDB(){
     var good=live.filter(function(p){return rc(p)==="good"}).length;
     $("stats").innerHTML='<button type="button" class="stat w" id="go-judge"><b>'+due.length+'</b><span>à juger<br>aujourd\'hui</span></button>'+
       '<button type="button" class="stat t" id="go-todo"><b>'+todo.length+'</b><span>à faire<br>(contenu)</span></button><div class="stat r"><b>'+under+'</b><span>en test sous<br>le seuil</span></div><div class="stat g"><b>'+good+'</b><span>au-dessus<br>du ROAS 10 %</span></div>';
+    var lb=launchBlock(),le=$("launch");le.innerHTML=lb;le.hidden=!lb;
     $("go-judge").onclick=function(){var j=$("judge-wrap");if(!j.hidden)j.scrollIntoView({behavior:"smooth",block:"start"})};
     $("judge-list").innerHTML=due.map(function(c){var p=prod(c.product);
       return '<div class="jcard"><button type="button" class="jopen" data-jp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-jp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' '+vchip(c.variable)+' <span class="t-last">'+esc(frDate(c.at))+'</span></div><div class="what">'+esc(c.what)+'</div>'+suivi(c)+more(c)+
