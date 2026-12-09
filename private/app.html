@@ -71,11 +71,6 @@ h2{font-family:var(--f-display);font-weight:600;font-size:20px;margin:0;text-wra
 .lbars i.w7{opacity:.75}
 .lbx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
 @media (max-width:560px){.l3{gap:6px}.lc{padding:9px}.lc b{font-size:28px}.lc .lt{font-size:11px}.lc .ld{font-size:11.5px}}
-.l2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.lc .lbars{height:40px;margin-top:8px}
-.lc details{margin-top:8px;font-size:12.5px}.lc details summary{cursor:pointer;color:var(--muted);font-weight:700}
-.lc table{width:100%;border-collapse:collapse;margin-top:6px}.lc td{padding:2px 0;border-top:1px solid var(--line)}.lc td.n{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums}
-@media (max-width:560px){.l2{grid-template-columns:1fr}}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat{border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;border:0;text-align:left;color:inherit}
 .stat b{font-family:var(--f-display);font-size:30px;font-weight:800;line-height:1}
@@ -421,7 +416,6 @@ details.edit summary{cursor:pointer;font-weight:700;font-size:14px}
     <!-- POOLS -->
     <section data-section="pools"><h2 class="vt"><svg class="ic-lg"><use href="#ic-pools"/></svg>Pools</h2><p class="sub">Chaque produit, son responsable (colonne « Who handles the ads? » de Product Sourcing), son offre et son ROAS face au seuil.</p></section>
     <section data-section="pools" class="stats" id="stats"></section>
-    <section data-section="pools" class="launch" id="pulse" hidden></section>
     <section data-section="pools" class="launch" id="launch" hidden></section>
     <section data-section="pools" id="judge-wrap" hidden>
       <h2>À juger aujourd'hui</h2>
@@ -724,31 +718,6 @@ function LaboDB(){
     return '<h2>Pubs lancées</h2><p class="sub">Pubs créées sur Facebook dans les CBO des produits actifs, jours pleins jusqu\'au '+frDate(day(1))+' (relevé de 12 h 01). La flèche compare à la même durée juste avant : si ça baisse, on ralentit la production.</p><div class="l3">'+cards+'</div>'+
       '<div class="lbars" aria-label="Pubs lancées par jour sur 30 jours">'+bars.map(function(b){return '<i class="'+(b[2]?"w7":"")+'" style="height:'+Math.max(3,Math.round(b[1]/mx*100))+'%" title="'+esc(frDate(b[0]))+' : '+b[1]+' pubs"></i>'}).join("")+'</div><div class="lbx"><span>'+frDate(day(30))+'</span><span>7 derniers jours en foncé</span><span>'+frDate(day(1))+'</span></div>';
   }
-  /* En un coup d'œil (Nico, 09/12) : valeur du stock (somme par SKU sur toutes les fiches × prix d'achat HAO) + litiges Shopify.
-     Écrit chaque jour par ~/laboproductnimbao-seed/tableau/tableau.py (routine 12 h 01) dans jours/<date>.tableau. */
-  function pulseBlock(){
-    var T=S.jours.filter(function(j){return j.tableau}).sort(function(a,b){return String(a.id).localeCompare(String(b.id))});
-    if(!T.length)return "";
-    var cur=T[T.length-1],t=cur.tableau,st=t.stock||{},li=t.litiges||{};
-    function usd(v){return v==null?"–":Math.round(v).toLocaleString("fr-FR")+" $"}
-    function back(n,get){var lim=new Date(new Date(cur.id+"T12:00:00Z").getTime()-n*864e5).toISOString().slice(0,10),r=null;T.forEach(function(j){if(j.id<=lim&&get(j.tableau)!=null)r=j});return r}
-    function delta(get,n,good){var b=back(n,get);if(!b)return n>1?"":'<div class="ld eq">premier relevé, la tendance arrive demain</div>';var a=get(cur.tableau),c=get(b.tableau);if(a==null||c==null)return "";
-      var d=a-c,pc=c?Math.round(d/c*100):0,cls=!d?"eq":d<0?"up":"eq";
-      return '<div class="ld '+cls+'">'+(d>0?"▲ +":d<0?"▼ −":"= ")+usd(Math.abs(d))+' ('+(pc>0?"+":"")+pc+' %) depuis le '+esc(frDate(b.id))+'</div>'}
-    function bars(get,lbl){var P=T.filter(function(j){return get(j.tableau)!=null}).slice(-30),mx=-Infinity,mn=Infinity;P.forEach(function(j){var v=get(j.tableau);if(v>mx)mx=v;if(v<mn)mn=v});if(P.length<2)return "";
-      return '<div class="lbars" aria-label="'+lbl+'">'+P.map(function(j){var v=get(j.tableau);return '<i class="w7" style="height:'+(mx>mn?Math.round(15+(v-mn)/(mx-mn)*85):60)+'%" title="'+esc(frDate(j.id))+' : '+esc(Math.round(v).toLocaleString("fr-FR"))+'"></i>'}).join("")+'</div><div class="lbx"><span>'+esc(frDate(P[0].id))+'</span><span>min '+esc(Math.round(mn).toLocaleString("fr-FR"))+' · max '+esc(Math.round(mx).toLocaleString("fr-FR"))+'</span><span>'+esc(frDate(P[P.length-1].id))+'</span></div>'}
-    var gS=function(x){return x&&x.stock?x.stock.valeur:null},gL=function(x){return x&&x.litiges?x.litiges.ouverts:null};
-    var fam=(st.familles||[]).map(function(r){return '<tr><td>'+esc(r.f)+'</td><td class="n">'+r.u.toLocaleString("fr-FR")+' u</td><td class="n">'+usd(r.v)+'</td></tr>'}).join("");
-    var miss=(st.sans_prix||[]).map(function(x){return esc(x.f)+" ("+x.u+")"}).join(", ");
-    var nv=li.nouveaux||[];
-    var card1='<div class="lc"><div class="lt">Valeur du stock</div><b>'+usd(st.valeur)+'</b>'+delta(gS,1,"down")+delta(gS,7,"down")+
-      '<small>'+(st.unites||0).toLocaleString("fr-FR")+' unités chez HAO au prix d\'achat · relevé Shopify du '+esc(frDate(st.releve||cur.id))+'</small>'+bars(gS,"Valeur du stock par jour")+
-      '<details><summary>Détail par produit</summary><table>'+fam+'</table>'+(miss?'<small>Sans prix d\'achat (pas comptés) : '+miss+'</small>':"")+'</details></div>';
-    var card2='<div class="lc"><div class="lt">Litiges ouverts</div><b>'+(li.ouverts==null?"–":li.ouverts)+'</b><div class="ld eq">'+usd(li.ouverts_usd)+' bloqués en attente</div>'+
-      '<div class="ld '+(nv.length?"dn":"eq")+'">'+(nv.length?nv.length+' nouveau'+(nv.length>1?"x":"")+' depuis le dernier relevé : '+esc(nv.slice(0,6).join(" "))+(nv.length>6?"…":""):"aucun nouveau depuis le dernier relevé")+'</div>'+
-      '<small>Perdus '+(li.perdus||0)+' ('+usd(li.perdus_usd)+') · gagnés '+(li.gagnes||0)+(li.taux_gain!=null?' · on gagne '+li.taux_gain+' % des litiges tranchés':"")+' · '+esc(li.fenetre||"")+'</small>'+bars(gL,"Litiges ouverts par jour")+'</div>';
-    return '<h2>En un coup d\'œil</h2><p class="sub">Relevé chaque jour à 12 h 01. La valeur du stock doit baisser entre deux réappros : si elle monte sans commande HAO, on stocke trop.</p><div class="l2">'+card1+card2+'</div>';
-  }
   function render(){
     var today=todayStr();
     var due=S.changes.filter(function(c){return isTest(c)&&!isLaunch(c)&&!c.result&&c.checkOn<=today&&!supBy(c)&&prod(c.product).status!=="Coupé"}).sort(function(a,b){return String(a.checkOn).localeCompare(String(b.checkOn))});
@@ -761,7 +730,6 @@ function LaboDB(){
     $("stats").innerHTML='<button type="button" class="stat w" id="go-judge"><b>'+due.length+'</b><span>à juger<br>aujourd\'hui</span></button>'+
       '<button type="button" class="stat t" id="go-todo"><b>'+todo.length+'</b><span>à faire<br>(contenu)</span></button><div class="stat r"><b>'+under+'</b><span>en test sous<br>le seuil</span></div><div class="stat g"><b>'+good+'</b><span>au-dessus<br>du ROAS 10 %</span></div>';
     var lb=launchBlock(),le=$("launch");le.innerHTML=lb;le.hidden=!lb;
-    var pb=pulseBlock(),pe=$("pulse");pe.innerHTML=pb;pe.hidden=!pb;
     $("go-judge").onclick=function(){var j=$("judge-wrap");if(!j.hidden)j.scrollIntoView({behavior:"smooth",block:"start"})};
     $("judge-list").innerHTML=due.map(function(c){var p=prod(c.product);
       return '<div class="jcard"><button type="button" class="jopen" data-jp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-jp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' '+vchip(c.variable)+' <span class="t-last">'+esc(frDate(c.at))+'</span></div><div class="what">'+esc(c.what)+'</div>'+suivi(c)+more(c)+
