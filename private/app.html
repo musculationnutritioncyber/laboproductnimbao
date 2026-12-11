@@ -1002,7 +1002,7 @@ function LaboDB(){
   /* Contenu déjà publié (04/12, Nico) : la routine 12 h 01 compte les pubs Facebook du produit par type (nom de la pub) → products.contenu = {static, kalo, longcopy, videoia, ads, at}. À partir de CT_MIN, la ligne se coche toute seule. */
   var CT_MIN={kalo2:30,static:6,longcopy:5,videoia:3,winners:3},CT_KEY={kalo2:"kalo",static:"static",longcopy:"longcopy",videoia:"videoia",winners:"winners"},CT_LBL={winners:["variante de winner publiée","variantes de winners publiées"],kalo2:["vidéo Kalodata publiée","vidéos Kalodata publiées"],static:["statique publiée","statiques publiées"],longcopy:["long copy publiée","long copies publiées"],videoia:["vidéo IA publiée","vidéos IA publiées"]};
   function ctN(p,x){var c=p.contenu,k=CT_KEY[x.k];return c&&k&&c[k]!=null?Number(c[k]):null}
-  function ctTxt(p,x){var n=ctN(p,x);if(n==null)return "";var l=CT_LBL[x.k];return "<strong>"+n+"</strong> "+(n>1?l[1]:l[0])+" sur Facebook"+(n<CT_MIN[x.k]?" (cochée à partir de "+CT_MIN[x.k]+")":"")}
+  function ctTxt(p,x){var n=ctN(p,x);if(n==null)return "";var l=CT_LBL[x.k];var db=p.contenu.debut&&p.contenu.debut[CT_KEY[x.k]];return "<strong>"+n+"</strong> "+(n>1?l[1]:l[0])+" sur Facebook en tout"+(db?" depuis le "+esc(frDate(db)):"")+(n<CT_MIN[x.k]?" (cochée à partir de "+CT_MIN[x.k]+")":"")}
   function palAuto(p,x){var n=ctN(p,x);return (x.k==="listicle"&&lstPub(p).length>0)||(x.k==="upsell"&&!!(p.upsell&&p.upsell.ok))||(n!=null&&n>=CT_MIN[x.k])}
   function palDone(p,x){if(palAuto(p,x))return true;if(x.k==="listicle")return !!(p.listicle&&p.listicle.done);return scDone(p,x.k)}
   function palPause(p){return p.status!=="Coupé"&&rc(p)==="bad"}
@@ -1027,7 +1027,7 @@ function LaboDB(){
     if(x.k==="upsell"&&p.ups7)ex.unshift(upsTxt(p.ups7));
     var ct=ctTxt(p,x);if(ct)ex.unshift(ct);
     var tag='<span class="pal-s">'+x.s+' $/j</span>',sm=function(a){return a.length?'<small>'+a.join(" · ")+'</small>':""};
-    var lst_=rfLast(p,x);if(lst_)ex.push("dernière publiée le "+esc(frDate(lst_)));
+    var lst_=rfLast(p,x),ln_=p.contenu&&p.contenu.lastn&&RF_KEY[x.k]?p.contenu.lastn[RF_KEY[x.k]]:null;if(lst_)ex.push(ln_?"dernier lot : <strong>"+ln_+"</strong> le "+esc(frDate(lst_)):"dernière publiée le "+esc(frDate(lst_)));
     var st_=on&&!pause?palStale(p,x):null;
     if(st_!=null)return '<div class="lst refaire">'+tag+'<div class="lst-t"><b>🔁 '+esc(RF_N[x.k])+'</b>'+sm([st_===999?"aucune pub listicle publiée sur Facebook":"rien de nouveau depuis "+st_+" jours (plus de "+RF_DAYS+" j)"].concat(ex).concat(["redevient vert dès qu'une nouvelle pub sort"]))+'</div></div>';
     if(palDone(p,x)){var who_=auto?[]:[v.who?esc(v.who):"",v.at?esc(frDate(String(v.at).slice(0,10))):"",okUrl(v.url)?'<a href="'+esc(v.url)+'" target="_blank" rel="noopener">ouvrir</a>':""].filter(Boolean);
