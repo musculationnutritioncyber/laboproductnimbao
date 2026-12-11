@@ -628,8 +628,8 @@ function LaboDB(){
   "use strict";
   var VARS=[["Offre","--v-offre"],["Prix","--v-prix"],["Port","--v-port"],["Pubs","--v-pubs"],["Fiche","--v-fiche"],["Avis","--v-avis"],["Budget","--v-budget"],["Autre","--v-autre"],["Seuil","--v-seuil"]];
   var VCOL={};VARS.forEach(function(v){VCOL[v[0]]="var("+v[1]+")"});
-  var STATUSES=["Lancement","Itération","Scale","À lancer","Coupé"];
-  var ord={"Lancement":0,"Test":0,"Itération":1,"Scale":2,"À lancer":3,"Coupé":4};
+  var STATUSES=[["Lancement","Normal"],["Scale","Scale (fond orange)"],["À lancer","À lancer"],["Coupé","Coupé"]];
+  var ord={"Lancement":0,"Test":0,"Itération":0,"Scale":0,"À lancer":3,"Coupé":4};
   var RES={mieux:"Mieux",pareil:"Pareil",pire:"Pire"};
   var IMGS=["mary-jane","compression-wide","sneakers","cloud-snow","cloud-slippers","cloud-walk","cloud-step-fleece","cloud-scarf","cloud-shawl","cloud-vest","cloud-loafers","cloud-poncho","cloud-puffs","cloud-cape","cloud-hug","cloud-snug","cloud-cardigan","cloud-dress","cloud-cuddle","cloud-hood","cloud-cowboy","cloud-cocoon"];
   var S={products:[],changes:[],lectures:[],jours:[],gestes:{},jwho:null,db:null,canWrite:true,fwho:"Tous",fvar:"Tous",fres:"Tous",awho:"Tous",apick:"",current:null};
@@ -687,12 +687,13 @@ function LaboDB(){
     document.querySelectorAll("nav.tabs a").forEach(function(a){if(a.getAttribute("data-view")===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
   window.addEventListener("hashchange",showView);
 
+  function stPill(p){return p.status==="À lancer"||p.status==="Coupé"?' <span class="pill st-'+esc(p.status)+'">'+esc(p.status)+'</span>':""}
   function tile(p){
     var c=rc(p),lc=lastChange(p.id),ds=lc?daysSince(lc.at):null;
     var rv=p.roas_g!=null&&p.roas_g!==""?p.roas_g:p.roas,max=Math.max(3,(p.r20||0)+.3,(rv||0)+.2),w=rv!=null&&rv!==""?Math.min(100,rv/max*100):0;
     var col=c==="good"?"var(--good)":c==="warn"?"var(--warn)":c==="bad"?"var(--bad)":"var(--muted)";
     return '<button type="button" class="tile'+(p.status==="Scale"?" gold":"")+'" data-p="'+esc(p.id)+'">'+photo(p)+
-      '<span style="min-width:0"><span class="t-name">'+esc(p.name)+' <span class="pill st-'+esc(p.status)+'">'+esc(p.status)+'</span></span>'+
+      '<span style="min-width:0"><span class="t-name">'+esc(p.name)+stPill(p)+'</span>'+
       '<span class="t-offer" style="display:block">'+esc(p.offer||"Offre à compléter")+'</span>'+
       '<span class="t-last" style="display:block">'+(lc?vchip(lc.variable)+' '+(ds===0?"aujourd'hui":ds===1?"hier":"il y a "+ds+" j"):"Aucun changement noté")+'</span></span>'+
       '<span class="roas"><span class="rl">global 3 j</span><b class="c-'+rcv(p.roas_g,p)+'">'+num(p.roas_g)+'</b><span class="rnc c-'+rcv(p.roas,p)+'">NC '+num(p.roas)+'</span><small>BE '+num(p.be)+' · 10 % '+num(p.r10)+' · 20 % '+num(p.r20)+'</small>'+(p.be_check&&p.be_check.alerte?'<span class="be-alert">⚠ '+esc(p.be_check.alerte)+'</span>':'')+(inact(p)?'<span class="lst-badge">⏸ '+inact(p).ads+' pubs pas activées</span>':'')+(stkTodo(p)?'<span class="lst-badge">📦 Faire du stock</span>':'')+(palTodo(p).length?'<span class="lst-badge">À faire : '+esc(palTodo(p).map(function(x){return x.sh}).join(" · "))+'</span>':'')+'<span class="rl">dépense 3 j '+(p.spend!=null&&p.spend!==""?Math.round(p.spend).toLocaleString("fr-FR")+' $':"-")+'</span><span class="mini"><i style="width:'+w+'%;background:'+col+'"></i>'+(p.be?'<span class="tk" style="left:'+(p.be/max*100)+'%"></span>':"")+'</span></span></button>';
@@ -745,8 +746,8 @@ function LaboDB(){
     var free=actifs.filter(function(p){return p.owner!=="Bastien"&&p.owner!=="Nico"}).length;
     $("pools").innerHTML=["Bastien","Nico"].concat(free?[""]:[]).map(function(o){
       var list=actifs.filter(function(p){return o?p.owner===o:(p.owner!=="Bastien"&&p.owner!=="Nico")}).sort(function(a,b){return ((ord[a.status]!=null?ord[a.status]:9)-(ord[b.status]!=null?ord[b.status]:9))||String(a.name).localeCompare(String(b.name))});
-      var groups=[["En lancement",["Lancement","Test"]],["En itération",["Itération"]],["Scale",["Scale"],"gold"],["À lancer",["À lancer"]]];
-      var body=groups.map(function(g){var l=list.filter(function(p){return g[1].indexOf(p.status)>=0});return l.length?'<div class="group-label'+(g[2]?" "+g[2]:"")+'">'+(g[2]?"★ ":"")+g[0]+' · '+l.length+'</div>'+l.map(o?tile:freeTile).join(""):""}).join("");
+      var groups=[["",["Lancement","Test","Itération","Scale"]],["À lancer",["À lancer"]]];
+      var body=groups.map(function(g){var l=list.filter(function(p){return g[1].indexOf(p.status)>=0});return l.length?(g[0]?'<div class="group-label">'+g[0]+' · '+l.length+'</div>':"")+l.map(o?tile:freeTile).join(""):""}).join("");
       var cls=o||"Libre",title=o?"Pool "+o:"À attribuer";
       return '<div class="pool '+cls+(o?"":" pools-extra")+'"><div class="pool-h"><span class="av">'+(o?o.charAt(0):"?")+'</span><div><h3>'+title+'</h3><small>'+list.length+' produit'+(list.length>1?"s":"")+(o?"":" sans responsable dans Product Sourcing")+'</small></div></div><div class="pool-body">'+(body||'<div class="empty">Aucun produit dans ce pool.</div>')+'</div></div>'}).join("")+
       (arch.length?'<details class="archive"'+(S.archOpen?" open":"")+'><summary>Archivés · '+arch.length+' <small>campagnes coupées sur Facebook, sortis des listes</small></summary><div class="arch-body">'+arch.map(archTile).join("")+'</div></details>':"");
@@ -952,7 +953,7 @@ function LaboDB(){
   document.querySelectorAll(".sheet-bg").forEach(function(bg){bg.addEventListener("click",function(e){if(e.target===bg)closeSheets()})});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheets()});
   $("f-variable").innerHTML=VARS.map(function(v){return "<option>"+v[0]+"</option>"}).join("");
-  $("p-status").innerHTML=STATUSES.map(function(v){return "<option>"+v+"</option>"}).join("");
+  $("p-status").innerHTML=STATUSES.map(function(v){return '<option value="'+v[0]+'">'+v[1]+"</option>"}).join("");
   try{var me=localStorage.getItem("labo-author");if(me)$("f-author").value=me}catch(e){}
   function nowLocal(){var d=new Date();return todayStr()+"T"+pad(d.getHours())+":"+pad(d.getMinutes())}
   function openChange(id){closeSheets();if(id)$("f-product").value=id;$("f-what").value="";$("f-at").value=nowLocal();$("f-check").value=addDays(todayStr(),3);syncCheck();openSheet("sheet-change");setTimeout(function(){$("f-what").focus()},30)}
@@ -1088,7 +1089,7 @@ function LaboDB(){
     $("p-title").textContent=p?(p.owner?"Pool "+p.owner:"Produit"):"Nouveau produit";
     $("p-name-wrap").hidden=!!p;
     if(p){var c=rc(p);
-      $("p-hero").innerHTML='<div class="hero '+esc(p.owner)+'">'+photo(p,"lg")+'<div style="min-width:0"><h4>'+esc(p.name)+'</h4><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0"><span class="pill st-'+esc(p.status)+'">'+esc(p.status)+'</span>'+(p.launched?'<span class="pill res-none">lancé le '+esc(frDate(p.launched))+'</span>':"")+'</div><div class="t-offer" style="white-space:normal">'+esc(p.offer||"Offre à compléter")+'</div></div></div><div id="p-lst"></div>'+
+      $("p-hero").innerHTML='<div class="hero '+esc(p.owner)+'">'+photo(p,"lg")+'<div style="min-width:0"><h4>'+esc(p.name)+'</h4><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">stPill(p)+(p.launched?'<span class="pill res-none">lancé le '+esc(frDate(p.launched))+'</span>':"")+'</div><div class="t-offer" style="white-space:normal">'+esc(p.offer||"Offre à compléter")+'</div></div></div><div id="p-lst"></div>'+
         '<div class="kpi4" style="margin-top:10px"><div class="k"><span>ROAS global TW</span><b class="c-'+rcv(p.roas_g,p)+'">'+num(p.roas_g)+'</b></div><div class="k"><span>ROAS New Customer</span><b class="c-'+rcv(p.roas,p)+'">'+num(p.roas)+'</b></div><div class="k"><span>ROAS Meta</span><b class="c-'+rcv(p.roas_meta,p)+'">'+num(p.roas_meta)+'</b></div>'+atcK(p)+'</div>'+
         '<div class="kpi4" style="margin-top:8px"><div class="k"><span>Seuil BE</span><b>'+num(p.be)+'</b></div><div class="k"><span>ROAS 10 %</span><b>'+num(p.r10)+'</b></div><div class="k"><span>ROAS 20 %</span><b>'+num(p.r20)+'</b></div></div>'+
         '<div class="plinks">'+(p.url?'<a href="https://www.nimbao.com/products/'+esc(p.url)+'" target="_blank" rel="noopener">🛍️ Fiche produit</a>':"")+((p.fb||[]).map(function(f){return '<a href="'+esc(fbLink(f.id))+'" target="_blank" rel="noopener">📣 '+esc(f.name||"Campagne Facebook")+'</a>'}).join(""))+twLink(p)+kaloLinks(p)+sourcingLink(p)+'</div>'+beCheckBox(p)+
@@ -1103,7 +1104,7 @@ function LaboDB(){
     if(p){
     }else{$("p-hero").innerHTML="";$("p-edit").open=true}
     $("p-tl-wrap").hidden=!p;$("p-notes-wrap").hidden=!p;$("p-add-change").hidden=!p;
-    $("p-name").value=p?p.name:"";$("p-owner").value=p?p.owner:"Bastien";$("p-status").value=p?p.status:"Test";
+    $("p-name").value=p?p.name:"";$("p-owner").value=p?p.owner:"Bastien";$("p-status").value=p?(p.status==="Test"||p.status==="Itération"?"Lancement":p.status):"Lancement";
     $("p-offer").value=p?p.offer||"":"";$("p-be").value=p&&p.be!=null?p.be:"";$("p-r10").value=p&&p.r10!=null?p.r10:"";$("p-r20").value=p&&p.r20!=null?p.r20:"";
     $("p-launched").value=p?p.launched||"":todayStr();$("p-note").value=p?p.note||"":"";$("p-url").value=p?p.url||"":"";$("p-fb").value=p?(p.fb||[]).map(function(f){return f.id}).join(", "):"";
     openSheet("sheet-product");
