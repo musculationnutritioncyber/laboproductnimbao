@@ -1141,7 +1141,7 @@ function LaboDB(){
     var tot=Math.max(rev,cost,0.01);function seg(v,c,l){var w=Math.max(0,v)/tot*100;return w>0?'<div style="width:'+w+'%;background:'+c+'" title="'+l+'">'+(w>14?l:"")+'</div>':""}
     $("o-split").innerHTML=seg(goods,"var(--v-prix)","Produit")+seg(ship,"var(--v-port)","Envoi")+seg(fees+other,"var(--v-budget)","Frais")+seg(m,"var(--good)","Marge");
     var sel=$("c-apply-product"),name=(sel.value?prod(sel.value).name:"")||"Produit";
-    $("o-cbo").textContent=be?"CBO - "+name+" - [ROAS "+be.toFixed(2)+" / "+(r10?r10.toFixed(2):"-")+" / "+(r20?r20.toFixed(2):"-")+"]":"Marge négative : ce prix ne couvre pas les coûts.";
+    $("o-cbo").textContent=be?name+" - [ROAS "+be.toFixed(2)+" / "+(r10?r10.toFixed(2):"-")+" / "+(r20?r20.toFixed(2):"-")+"]":"Marge négative : ce prix ne couvre pas les coûts.";
     calc.last={be:be,r10:r10,r20:r20};
   }
   $("calc-form").addEventListener("input",calc);$("calc-form").addEventListener("change",calc);$("calc-form").addEventListener("submit",function(e){e.preventDefault()});
