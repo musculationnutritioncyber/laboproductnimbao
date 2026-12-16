@@ -242,7 +242,7 @@ table.tt{border-collapse:collapse;width:100%;min-width:860px;font-size:13.5px}
 .bechip.nc.ok{background:var(--good-soft);color:var(--good)} .bechip.nc.mid{background:var(--warn-soft);color:var(--warn)} .bechip.nc.low{background:var(--bad-soft);color:var(--bad)}
 .goulot{font-size:13.5px;background:var(--soft);border-radius:10px;padding:8px 10px}
 .goulot b{color:var(--bad)}
-.pill.res-mieux{background:var(--good-soft);color:var(--good)} .pill.res-pareil{background:var(--warn-soft);color:var(--warn)} .pill.res-pire{background:var(--bad-soft);color:var(--bad)} .pill.res-none{background:var(--line);color:var(--muted)}
+.pill.res-mieux{background:var(--good-soft);color:var(--good)} .pill.res-pareil{background:var(--warn-soft);color:var(--warn)} .pill.res-pire{background:var(--bad-soft);color:var(--bad)} .pill.res-none{background:var(--line);color:var(--muted)} .pill.res-garder{background:var(--good-soft);color:var(--good)} .pill.res-offre{background:var(--warn-soft);color:var(--warn)} .pill.res-couper{background:var(--bad-soft);color:var(--bad)}
 .who{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;color:#fff;font-weight:800;font-size:11px;font-family:var(--f-display);flex:none}
 .who.Bastien{background:var(--bastien)} .who.Nico{background:var(--nico)} .who.Claude{background:var(--claude)}
 .vchip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700;color:#fff}
@@ -630,7 +630,7 @@ function LaboDB(){
   var VCOL={};VARS.forEach(function(v){VCOL[v[0]]="var("+v[1]+")"});
   var STATUSES=[["Lancement","Normal"],["Scale","Scale (fond orange)"],["À lancer","À lancer"],["Coupé","Coupé"]];
   var ord={"Lancement":0,"Test":0,"Itération":0,"Scale":0,"À lancer":3,"Coupé":4};
-  var RES={mieux:"Mieux",pareil:"Pareil",pire:"Pire"};
+  var RES={mieux:"Mieux",pareil:"Pareil",pire:"Pire",garder:"Lancement : on garde",offre:"Lancement : offre à changer",couper:"Lancement : à couper"};
   var IMGS=["mary-jane","compression-wide","sneakers","cloud-snow","cloud-slippers","cloud-walk","cloud-step-fleece","cloud-scarf","cloud-shawl","cloud-vest","cloud-loafers","cloud-poncho","cloud-puffs","cloud-cape","cloud-hug","cloud-snug","cloud-cardigan","cloud-dress","cloud-cuddle","cloud-hood","cloud-cowboy","cloud-cocoon"];
   var S={products:[],changes:[],lectures:[],jours:[],gestes:{},jwho:null,db:null,canWrite:true,fwho:"Tous",fvar:"Tous",fres:"Tous",awho:"Tous",apick:"",current:null};
   var $=function(id){return document.getElementById(id)};
@@ -721,7 +721,7 @@ function LaboDB(){
   }
   function render(){
     var today=todayStr();
-    var due=S.changes.filter(function(c){return isTest(c)&&!isLaunch(c)&&!c.result&&c.checkOn<=today&&!supBy(c)&&prod(c.product).status!=="Coupé"}).sort(function(a,b){return String(a.checkOn).localeCompare(String(b.checkOn))});
+    var due=S.changes.filter(function(c){return isTest(c)&&!c.result&&c.checkOn<=today&&!supBy(c)&&prod(c.product).status!=="Coupé"}).sort(function(a,b){return String(a.checkOn).localeCompare(String(b.checkOn))});
     S.dueCount=due.length;
     var todo=S.products.filter(function(p){return palTodo(p).length||inact(p)||stkTodo(p)}).sort(function(a,b){return (spTot(b)||0)-(spTot(a)||0)});S.todoCount=todo.length;
     var nd=$("n-due");nd.textContent=due.length;nd.hidden=!due.length;
@@ -733,8 +733,8 @@ function LaboDB(){
     var lb=launchBlock(),le=$("launch");le.innerHTML=lb;le.hidden=!lb;
     $("go-judge").onclick=function(){var j=$("judge-wrap");if(!j.hidden)j.scrollIntoView({behavior:"smooth",block:"start"})};
     $("judge-list").innerHTML=due.map(function(c){var p=prod(c.product);
-      return '<div class="jcard"><button type="button" class="jopen" data-jp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-jp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' '+vchip(c.variable)+' <span class="t-last">'+esc(frDate(c.at))+'</span></div><div class="what">'+esc(c.what)+'</div>'+suivi(c)+more(c)+
-      (S.canWrite?'<div class="jbtns"><input id="jn-'+esc(c.id)+'" placeholder="Une phrase : le chiffre, le verdict" aria-label="Note"><button type="button" class="jb g" data-j="mieux" data-c="'+esc(c.id)+'">Mieux</button><button type="button" class="jb w" data-j="pareil" data-c="'+esc(c.id)+'">Pareil</button><button type="button" class="jb r" data-j="pire" data-c="'+esc(c.id)+'">Pire</button></div>':"")+'</div></div>'}).join("");
+      return '<div class="jcard"><button type="button" class="jopen" data-jp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-jp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' '+vchip(c.variable)+(isLaunch(c)?' <span class="pill res-none">1er lancement · J3 : ROAS face au BE</span>':'')+' <span class="t-last">'+esc(frDate(c.at))+'</span></div><div class="what">'+esc(c.what)+'</div>'+suivi(c)+more(c)+
+      (S.canWrite?'<div class="jbtns"><input id="jn-'+esc(c.id)+'" placeholder="Une phrase : le chiffre, le verdict" aria-label="Note">'+(isLaunch(c)?'<button type="button" class="jb g" data-j="garder" data-c="'+esc(c.id)+'">On garde</button><button type="button" class="jb w" data-j="offre" data-c="'+esc(c.id)+'">Changer l\'offre</button><button type="button" class="jb r" data-j="couper" data-c="'+esc(c.id)+'">Couper</button>':'<button type="button" class="jb g" data-j="mieux" data-c="'+esc(c.id)+'">Mieux</button><button type="button" class="jb w" data-j="pareil" data-c="'+esc(c.id)+'">Pareil</button><button type="button" class="jb r" data-j="pire" data-c="'+esc(c.id)+'">Pire</button>')+'</div>':"")+'</div></div>'}).join("");
     $("go-todo").onclick=function(){var j=$("todo-wrap");if(!j.hidden)j.scrollIntoView({behavior:"smooth",block:"start"})};
     $("todo-list").innerHTML=todo.map(function(p){var t=palTodo(p),nx=palNext(p);
       return '<div class="jcard todo"><button type="button" class="jopen" data-tp="'+esc(p.id)+'" aria-label="Ouvrir '+esc(p.name)+'">'+photo(p,"sm")+'</button><div><div class="t-name"><button type="button" class="jopen jn" data-tp="'+esc(p.id)+'">'+esc(p.name)+'</button> '+(p.owner?who(p.owner):"")+' <span class="t-last">'+usd0(spTot(p))+' par jour'+(nx?" · prochain palier "+nx.s+" $/j":"")+'</span></div><div class="tchips">'+(inact(p)?'<span class="tchip">⏸ '+inact(p).ads+' pubs pas activées</span>':'')+(stkTodo(p)?'<span class="tchip">📦 Faire du stock (ajouter à la commande HAO)</span>':'')+t.map(function(x){return '<span class="tchip'+(x.rf!=null?" rf":"")+'">'+(x.rf!=null?"🔁":x.ic)+' '+esc(x.n)+(x.rf!=null&&x.rf!==999?" ("+x.rf+" j)":"")+'</span>'}).join("")+'</div></div></div>'}).join("");
