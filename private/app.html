@@ -139,6 +139,7 @@ img.ph{cursor:zoom-in}
 .plinks a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600;font-size:13.5px}
 .plinks a:hover{background:var(--surface)}
 .lst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:14px}.lst .lst-t{flex:1;min-width:180px}.lst .lst-t b{display:block;font-size:14.5px}.lst .lst-t small{color:var(--muted);font-size:12.5px}.lst .lst-t a{color:inherit;font-weight:600}.lst.afaire{background:var(--warn-soft);border-color:var(--warn)}.lst.afaire b{color:var(--warn)}.lst.fait{background:var(--good-soft);border-color:var(--good)}.lst.fait b{color:var(--good)}.lst .btn.ok{background:var(--good);color:#fff;border:0;font-weight:700}
+.igt{margin:8px 0 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:13.5px}.igt b{font-size:14px}.igt a{color:inherit;font-weight:600}.igt small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.igt .igv{margin-top:6px;font-weight:600}.igt.win{background:var(--good-soft);border-color:var(--good)}.igt.lose{background:var(--warn-soft);border-color:var(--warn)}.igt table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}.igt th,.igt td{text-align:right;padding:3px 6px;border-top:1px solid var(--line)}.igt th:first-child,.igt td:first-child{text-align:left}.igt th{color:var(--muted);font-weight:600}
 .lst-h{margin:12px 0 0;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.lst-h+.lst{margin-top:6px}
 .lst-badge{display:block;margin-top:3px;color:var(--warn);font-size:11.5px;font-weight:700;line-height:1.3;white-space:normal}
 .be-alert{display:block;margin-top:3px;color:var(--bad);font-size:11.5px;font-weight:700;line-height:1.3;white-space:normal}
@@ -993,7 +994,7 @@ function LaboDB(){
   }
   /* Jauge « À faire » (04/12, Nico) : chaque palier de dépense PAR JOUR (moyenne 3 j = jours.produits[id].s3 / 3, écrit par la routine 12 h 01 ; Nico 04/12 : « c'est du spend par jour, pas du spend total ») débloque une tâche, comme une barre « livraison offerte ». En pause tant que le ROAS global 3 j est sous le BE.
      Champs : products.listicle = {done,who,at,url} ; products.scale[k] = {done,who,at,url} pour kalo2, upsell, static, longcopy, videoia, tprix, ttitre, toffre (tests à 1 000 $/j, 16/12) ; listicle et upsell sont aussi détectés par la routine (lst_pages, upsell.ok). La routine ne doit pas les écraser (op update). Pour changer un palier : tableau PALIERS. */
-  var PALIERS=[{s:300,k:"kalo2",ic:"🎞",n:"Publier plus de vidéos Kalodata",sh:"Vidéos Kalodata"},{s:400,k:"upsell",ic:"🛒",n:"Créer les upsells",sh:"Upsells"},{s:400,k:"static",ic:"🖼",n:"Faire les statiques",sh:"Statiques"},{s:500,k:"listicle",ic:"📰",n:"Créer le listicle",sh:"Listicle"},{s:600,k:"winners",ic:"🏆",n:"Dupliquer les winners (hook, musique, voix)",sh:"Variantes winners"},{s:700,k:"longcopy",ic:"✍️",n:"Créer les long copies",sh:"Long copies"},{s:800,k:"videoia",ic:"🎬",n:"Créer les vidéos IA",sh:"Vidéos IA"},{s:1000,k:"tprix",ic:"💲",n:"Tester le prix",sh:"Test du prix",np:1},{s:1000,k:"ttitre",ic:"🏷",n:"Tester le titre",sh:"Test du titre",np:1},{s:1000,k:"toffre",ic:"🎁",n:"Tester l'offre",sh:"Test de l'offre",np:1}];
+  var PALIERS=[{s:300,k:"kalo2",ic:"🎞",n:"Publier plus de vidéos Kalodata",sh:"Vidéos Kalodata"},{s:400,k:"upsell",ic:"🛒",n:"Créer les upsells",sh:"Upsells"},{s:400,k:"static",ic:"🖼",n:"Faire les statiques",sh:"Statiques"},{s:500,k:"listicle",ic:"📰",n:"Créer le listicle",sh:"Listicle"},{s:600,k:"winners",ic:"🏆",n:"Dupliquer les winners (hook, musique, voix)",sh:"Variantes winners"},{s:700,k:"longcopy",ic:"✍️",n:"Créer les long copies",sh:"Long copies"},{s:800,k:"videoia",ic:"🎬",n:"Créer les vidéos IA",sh:"Vidéos IA"},{s:1000,k:"tprix",ic:"💲",n:"Tester le prix",sh:"Test du prix",np:1},{s:1000,k:"ttitre",ic:"📝",n:"Tester le titre",sh:"Test du titre",np:1},{s:1000,k:"toffre",ic:"🎁",n:"Tester l'offre",sh:"Test de l'offre",np:1}];
   var PAL_MAX=1100;
   function okUrl(u){return !!(u&&/^https?:\/\/[^\s\/]+\.[a-z]{2,}/i.test(u))}
   function lstPub(p){return (p.lst_pages||[]).filter(function(g){return g.pub})}
@@ -1003,7 +1004,18 @@ function LaboDB(){
   var CT_MIN={kalo2:30,static:6,longcopy:5,videoia:3,winners:3},CT_KEY={kalo2:"kalo",static:"static",longcopy:"longcopy",videoia:"videoia",winners:"winners"},CT_LBL={winners:["variante de winner publiée","variantes de winners publiées"],kalo2:["vidéo Kalodata publiée","vidéos Kalodata publiées"],static:["statique publiée","statiques publiées"],longcopy:["long copy publiée","long copies publiées"],videoia:["vidéo IA publiée","vidéos IA publiées"]};
   function ctN(p,x){var c=p.contenu,k=CT_KEY[x.k];return c&&k&&c[k]!=null?Number(c[k]):null}
   function ctTxt(p,x){var n=ctN(p,x);if(n==null)return "";var l=CT_LBL[x.k];var db=p.contenu.debut&&p.contenu.debut[CT_KEY[x.k]];return "<strong>"+n+"</strong> "+(n>1?l[1]:l[0])+" sur Facebook en tout"+(db?" depuis le "+esc(frDate(db)):"")+(n<CT_MIN[x.k]?" (cochée à partir de "+CT_MIN[x.k]+")":"")}
-  function palAuto(p,x){var n=ctN(p,x);return (x.k==="listicle"&&lstPub(p).length>0)||(x.k==="upsell"&&!!(p.upsell&&p.upsell.ok))||(n!=null&&n>=CT_MIN[x.k])}
+  function palAuto(p,x){var n=ctN(p,x);if(IG_K[x.k])return igOf(p,IG_K[x.k]).some(function(t){return t.start&&diffD(todayStr(),t.start)<=30});return (x.k==="listicle"&&lstPub(p).length>0)||(x.k==="upsell"&&!!(p.upsell&&p.upsell.ok))||(n!=null&&n>=CT_MIN[x.k])}
+  /* Tests Intelligems (16/12, Nico) : la routine 12 h 01 lit les tests (API Intelligems, ~/laboproductnimbao-seed/intelligems/ig_labo.py) et écrit products.tests = {at, list:[{id,name,kind,status,start,end,vars:[{n,ctrl,vis,ord,cr,pv,p2bb,lift,aov}],orders,verdict,win,url}]}. Un test du bon type lancé depuis moins de 30 j coche tout seul la ligne Prix / Titre / Offre du palier 1 000 $/j. */
+  var IG_K={tprix:"prix",ttitre:"titre",toffre:"offre"},IG_ST={started:"en cours",paused:"en pause",ended:"terminé"};
+  function igOf(p,k){return ((p.tests&&p.tests.list)||[]).filter(function(t){return t.kind===k})}
+  function igLnk(t){return '<a href="'+esc(t.url)+'" target="_blank" rel="noopener">'+esc(t.name)+'</a>'}
+  function igSt(t){return t.status==="started"?"en cours depuis le "+esc(frDate(t.start)):IG_ST[t.status]+(t.start?" (du "+esc(frDate(t.start))+(t.end?" au "+esc(frDate(t.end)):"")+(t.start.slice(0,4)!==todayStr().slice(0,4)?" "+t.start.slice(0,4):"")+")":"")}
+  function igBlock(p){var L=(p.tests&&p.tests.list)||[];if(!L.length)return "";
+    var pc=function(v){return v==null?"-":(v*100).toFixed(1).replace(".",",")+" %"},d2=function(v){return v==null?"-":v.toFixed(2).replace(".",",")+" $"};
+    return '<div class="lst-h">Tests Intelligems · '+L.length+' · lus le '+esc(frDate(p.tests.at))+' '+esc(String(p.tests.at||"").slice(11,16))+'</div>'+L.map(function(t){
+      var cl=t.win?(t.vars.some(function(v){return v.ctrl&&v.n===t.win})?" lose":" win"):"";
+      var rows=(t.vars||[]).map(function(v){return '<tr><td>'+esc(v.n)+(v.ctrl?" (contrôle)":"")+'</td><td>'+(v.vis||0).toLocaleString("fr-FR")+'</td><td>'+(v.ord||0)+'</td><td>'+pc(v.cr)+'</td><td>'+d2(v.pv)+(v.lift!=null?' <small style="display:inline">('+(v.lift>0?"+":"")+String(v.lift).replace(".",",")+' %)</small>':"")+'</td><td>'+(v.ctrl||v.p2bb==null?"-":Math.round(v.p2bb*100)+" %")+'</td></tr>'}).join("");
+      return '<div class="igt'+cl+'"><b>🧪 '+igLnk(t)+'</b><small>'+esc({prix:"Test de prix",titre:"Test de titre",offre:"Test d'offre",autre:"Autre test"}[t.kind]||"Test")+' · '+igSt(t)+' · '+(t.orders||0)+' commandes</small>'+(rows?'<table><tr><th>Groupe</th><th>Visiteurs</th><th>Cdes</th><th>Conv.</th><th>Profit / visiteur</th><th>Bat le contrôle</th></tr>'+rows+'</table>':"")+'<div class="igv">'+esc(t.verdict)+'</div></div>'}).join("")}
   function palDone(p,x){if(palAuto(p,x))return true;if(x.k==="listicle")return !!(p.listicle&&p.listicle.done);return scDone(p,x.k)}
   function palPause(p){return p.status!=="Coupé"&&rc(p)==="bad"}
   /* À refaire (04/12, Nico) : un palier déjà fait mais sans nouvelle pub de ce type depuis plus de RF_DAYS jours repasse en « à refaire » (violet). Date lue dans products.contenu.last (routine 12 h 01). Pas pour l'upsell. */
@@ -1025,6 +1037,7 @@ function LaboDB(){
       ex.push(u.ok?"AfterSell actif : "+nm(fu.filter(function(y){return y.active})):fu.length?"AfterSell créé mais désactivé : "+nm(fu):"aucun funnel AfterSell au nom du produit");
       if(u.at)ex.push("vérifié le "+esc(frDate(String(u.at).slice(0,10))))}
     if(x.k==="upsell"&&p.ups7)ex.unshift(upsTxt(p.ups7));
+    if(IG_K[x.k])igOf(p,IG_K[x.k]).slice(0,2).forEach(function(t){ex.push("🧪 "+igLnk(t)+" · "+igSt(t)+" · "+esc(t.verdict))});
     var ct=ctTxt(p,x);if(ct)ex.unshift(ct);
     var tag='<span class="pal-s">'+x.s+' $/j</span>',sm=function(a){return a.length?'<small>'+a.join(" · ")+'</small>':""};
     var lst_=rfLast(p,x),ln_=p.contenu&&p.contenu.lastn&&RF_KEY[x.k]?p.contenu.lastn[RF_KEY[x.k]]:null;if(lst_)ex.push(ln_?"dernier lot : <strong>"+ln_+"</strong> le "+esc(frDate(lst_)):"dernière publiée le "+esc(frDate(lst_)));
@@ -1070,7 +1083,7 @@ function LaboDB(){
     var el=$("p-lst");if(!el||!p)return;
     var nb=PALIERS.filter(function(x){return palDone(p,x)}).length;
     var cA=p.contenu&&p.contenu.at?'<div class="g-src">Pubs Facebook comptées le '+esc(frDate(String(p.contenu.at).slice(0,10)))+' ('+(p.contenu.ads||0)+' pubs lues)</div>':"";
-    el.innerHTML=inactBlock(p)+stkBlock(p)+'<div class="lst-h">À faire selon la dépense · '+nb+' / '+PALIERS.length+' fait'+(nb>1?"s":"")+'</div>'+gauge(p)+cA+PALIERS.map(function(x){return palRow(p,x)}).join("");
+    el.innerHTML=inactBlock(p)+stkBlock(p)+'<div class="lst-h">À faire selon la dépense · '+nb+' / '+PALIERS.length+' fait'+(nb>1?"s":"")+'</div>'+gauge(p)+cA+PALIERS.map(function(x){return palRow(p,x)}).join("")+igBlock(p);
     el.querySelectorAll("[data-pal]").forEach(function(c){c.onclick=function(){var q=prod(p.id),k=c.getAttribute("data-pal"),x=PALIERS.filter(function(y){return y.k===k})[0],v;
       if(c.getAttribute("data-v")==="1"){var u=prompt("Lien (dossier Drive, ad set, page…), facultatif","");if(u===null)return;u=u.trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
         var me=S.me||(function(){try{return localStorage.getItem("labo-author")}catch(e){return ""}})()||"?";v={done:true,who:me,at:nowLocal(),url:u}}
