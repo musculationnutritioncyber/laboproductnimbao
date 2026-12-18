@@ -368,6 +368,15 @@ details.edit summary{cursor:pointer;font-weight:700;font-size:14px}
 .ag-own .btn.b{background:var(--bastien);border-color:var(--bastien);color:#fff} .ag-own .btn.n{background:var(--nico);border-color:var(--nico);color:#fff}
 .ag-mini{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 @media (max-width:560px){.ag-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 18/12 Nico : « À faire » lisible d'un coup d'œil = gris quand il n'y a rien à faire, ROUGE dès qu'il y a quelque chose à faire. Plus d'orange ni de violet pour les tâches. */
+.tchip,.tchip.rf{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad-line)}
+.jcard.todo{border-left-color:var(--bad)}
+.lst.afaire,.lst.refaire{background:var(--bad-soft);border-color:var(--bad)}.lst.afaire b,.lst.refaire b{color:var(--bad)}
+.lst.fait{background:var(--soft);border-color:var(--line)}.lst.fait b{color:var(--muted)}
+.lst-badge{color:var(--bad)}
+.stat.t{background:var(--bad-soft);border-color:var(--bad-line)} .stat.t b{color:var(--bad)}
+.tile.todo{background:var(--bad-soft);border-color:var(--bad-line);box-shadow:inset 5px 0 0 var(--bad)}
+.tile.calme{opacity:.55;filter:grayscale(.85)}.tile.calme:hover{opacity:1;filter:none}
 </style>
 
 <header class="top">
@@ -425,7 +434,7 @@ details.edit summary{cursor:pointer;font-weight:700;font-size:14px}
     </section>
     <section data-section="pools" id="todo-wrap" hidden>
       <h2>À faire</h2>
-      <p class="sub">Contenu à créer selon ce que le produit dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 600 $/j dupliquer les winners (hook, musique, voix), 700 $/j long copies, 800 $/j vidéos IA. Rien tant que le ROAS est sous le BE. ⏸ = pubs créées ces 3 derniers jours, jamais activées (0 $ dépensé) : à allumer. En violet 🔁 : déjà fait, mais plus rien de nouveau publié depuis plus de 7 jours, il faut en republier.</p>
+      <p class="sub">Contenu à créer selon ce que le produit dépense par jour sur Facebook (moyenne des 3 derniers jours) : 300 $/j vidéos Kalodata, 400 $/j upsells + statiques, 500 $/j listicle, 600 $/j dupliquer les winners (hook, musique, voix), 700 $/j long copies, 800 $/j vidéos IA. Rien tant que le ROAS est sous le BE. ⏸ = pubs créées ces 3 derniers jours, jamais activées (0 $ dépensé) : à allumer. 🔁 = déjà fait, mais plus rien de nouveau publié depuis plus de 7 jours, il faut en republier. Tout ce qui est en rouge est à faire ; dans la liste des produits, ceux en gris n'ont rien à faire.</p>
       <div class="judge-list" id="todo-list" style="margin-top:10px"></div>
     </section>
     <section data-section="pools" class="pools" id="pools"></section>
@@ -694,7 +703,7 @@ function LaboDB(){
     var c=rc(p),lc=lastChange(p.id),ds=lc?daysSince(lc.at):null;
     var rv=p.roas_g!=null&&p.roas_g!==""?p.roas_g:p.roas,max=Math.max(3,(p.r20||0)+.3,(rv||0)+.2),w=rv!=null&&rv!==""?Math.min(100,rv/max*100):0;
     var col=c==="good"?"var(--good)":c==="warn"?"var(--warn)":c==="bad"?"var(--bad)":"var(--muted)";
-    return '<button type="button" class="tile'+(p.status==="Scale"?" gold":"")+'" data-p="'+esc(p.id)+'">'+photo(p)+
+    return '<button type="button" class="tile'+(p.status==="Scale"?" gold":"")+(palTodo(p).length||inact(p)||stkTodo(p)?" todo":" calme")+'" data-p="'+esc(p.id)+'">'+photo(p)+
       '<span style="min-width:0"><span class="t-name">'+esc(p.name)+stPill(p)+'</span>'+
       '<span class="t-offer" style="display:block">'+esc(p.offer||"Offre à compléter")+'</span>'+
       '<span class="t-last" style="display:block">'+(lc?vchip(lc.variable)+' '+(ds===0?"aujourd'hui":ds===1?"hier":"il y a "+ds+" j"):"Aucun changement noté")+'</span></span>'+
